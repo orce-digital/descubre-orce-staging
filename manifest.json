@@ -1,0 +1,26 @@
+{
+  "name": "Descubre Orce · Geoparque de Granada",
+  "short_name": "Descubre Orce",
+  "description": "Guía turística y cultural de Orce: monumentos, prehistoria, rutas de senderismo, fiestas y directorio local.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5F0",
+  "theme_color": "#B85D3B",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
