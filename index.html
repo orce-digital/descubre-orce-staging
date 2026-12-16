@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Descubre Orce · Geoparque de Granada</title>
+  <meta name="theme-color" content="#B85D3B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Descubre Orce" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif']
+          },
+          colors: {
+            piedra: '#F7F5F0',
+            terracota: '#B85D3B',
+            olivo: '#4A5D4E',
+            ocre: '#D99B52',
+            pizarra: '#262926'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #F7F5F0;
+      color: #262926;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-top { padding-top: max(0.625rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
+    #embedded-route-map {
+      display: block;
+      width: 100%;
+      height: 320px;
+      height: 48vh;
+      height: 48dvh;
+      min-height: 270px;
+      max-height: 420px;
+      background-color: #EAE5D9;
+      z-index: 1;
+    }
+    #embedded-route-map .leaflet-control-attribution {
+      font-size: 10px;
+      background: rgba(255,255,255,0.9);
+      color: #262926;
+    }
+    .hero-text-shadow { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.82); }
+    .user-pulse-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #2563EB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.32);
+    }
+    .dest-pin-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: #B85D3B;
+      color: #FFFFFF;
+      border: 2.5px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.32);
+    }
+    .leaflet-tile-pane { transition: opacity 0.2s ease; }
+    .leaflet-container { background: #EAE5D9 !important; font-family: 'Inter', sans-serif !important; }
+  </style>
+</head>
+<body class="min-h-[100dvh] h-[100dvh] flex flex-col overflow-hidden bg-piedra text-pizarra">
+
+  <!-- CABECERA SUPERIOR ADAPTABLE -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-stone-200/80 px-3.5 sm:px-5 pb-2.5 safe-top shrink-0 z-30 shadow-xs">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-terracota to-amber-700 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 21V7l2-2 2 2v3h3V7l2-2 2 2v3h3V7l2-2 2 2v14M9 21v-5a3 3 0 016 0v5" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight text-pizarra tracking-tight truncate">Descubre Orce</h1>
+          <p class="text-[10px] sm:text-[11px] font-medium text-stone-500 tracking-wide uppercase truncate">Altiplano · Geoparque de Granada</p>
+        </div>
+      </div>
+
+      <!-- Selector de Idioma (ES / FR / EN) -->
+      <div class="flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200/80 shrink-0" role="group" aria-label="Idioma">
+        <button onclick="setLanguage('es')" id="lang-es" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-terracota shadow-xs">ES</button>
+        <button onclick="setLanguage('fr')" id="lang-fr" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-stone-800 transition-all">FR</button>
+        <button onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-stone-800 transition-all">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL CON SCROLL INDEPENDIENTE -->
+  <main id="main-scroll" class="flex-1 overflow-y-auto overflow-x-hidden px-3.5 sm:px-5 pt-4 pb-28 max-w-2xl w-full mx-auto space-y-5">
+    <!-- BANNER DISCRETO DE INSTALACIÓN PWA -->
+    <div id="pwa-install-banner" class="hidden"></div>
+    <!-- BANNER AUTOMÁTICO: QUÉ HACER HOY / PRÓXIMO EVENTO -->
+    <div id="upcoming-banner" class="hidden"></div>
+    <!-- CONTENIDO DINÁMICO DE LA PESTAÑA ACTIVA -->
+    <div id="tab-content" class="space-y-5"></div>
+  </main>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 z-40 safe-bottom shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('monumentos')" id="nav-monumentos" class="flex flex-col items-center justify-center gap-1 px-1 text-terracota font-bold transition-colors active:scale-95">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+        </svg>
+        <span id="nav-label-monumentos" class="text-[11px] font-bold truncate max-w-full">Monumentos</span>
+      </button>
+
+      <button onclick="switchTab('actividades')" id="nav-actividades" class="flex flex-col items-center justify-center gap-1 px-1 text-stone-600 hover:text-pizarra transition-colors active:scale-95">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+        </svg>
+        <span id="nav-label-actividades" class="text-[11px] font-semibold truncate max-w-full">Actividades</span>
+      </button>
+
+      <button onclick="switchTab('fiestas')" id="nav-fiestas" class="flex flex-col items-center justify-center gap-1 px-1 text-stone-600 hover:text-pizarra transition-colors active:scale-95">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+        </svg>
+        <span id="nav-label-fiestas" class="text-[11px] font-semibold truncate max-w-full">Fiestas</span>
+      </button>
+
+      <button onclick="switchTab('guia')" id="nav-guia" class="flex flex-col items-center justify-center gap-1 px-1 text-stone-600 hover:text-pizarra transition-colors active:scale-95">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+        </svg>
+        <span id="nav-label-guia" class="text-[11px] font-semibold truncate max-w-full">Guía</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL DETALLE (MONUMENTOS / FIESTAS) -->
+  <div id="detail-modal" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeDetailModal(event)">
+    <div id="detail-modal-card" class="bg-white w-full max-w-lg max-h-[90dvh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- MODAL MAPA INTERACTIVO INTEGRADO EN ORCE ("CÓMO LLEGAR") -->
+  <div id="route-map-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeRouteMapModal(event)">
+    <div class="bg-white w-full max-w-lg max-h-[92dvh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl" onclick="event.stopPropagation()">
+      <div class="pt-2 pb-1 flex justify-center sm:hidden bg-white shrink-0">
+        <span class="w-10 h-1 rounded-full bg-stone-300"></span>
+      </div>
+      <div class="px-4 py-3 border-b border-stone-200/80 flex items-center justify-between gap-2 shrink-0 bg-white">
+        <div class="min-w-0 flex-1">
+          <p id="route-map-kicker" class="text-[10px] font-bold uppercase tracking-wider text-terracota">Ruta dentro de Orce</p>
+          <h3 id="route-map-title" class="font-serif font-bold text-base sm:text-lg text-pizarra truncate">Destino</h3>
+        </div>
+        <button onclick="closeRouteMapModal()" aria-label="Cerrar mapa" class="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center shrink-0 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-piedra border-b border-stone-200/80 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center bg-white p-1 rounded-xl border border-stone-200/90 gap-1">
+          <button id="route-mode-foot" onclick="setRouteMode('foot')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-olivo text-white transition">🚶 A pie</button>
+          <button id="route-mode-car" onclick="setRouteMode('car')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-pizarra transition">🚗 En coche</button>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="toggleRouteMapStyle()" id="route-style-btn" class="px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-pizarra hover:bg-stone-50 transition">
+            🛰️ Satélite
+          </button>
+          <button onclick="recenterEmbeddedRoute()" id="route-recenter-btn" class="px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-pizarra hover:bg-stone-50 transition">
+            🎯 Centrar
+          </button>
+        </div>
+      </div>
+
+      <div class="relative w-full bg-stone-100 shrink-0">
+        <div id="embedded-route-map"></div>
+        <div id="route-signal-badge" class="hidden absolute top-2.5 left-12 right-2.5 z-[500] pointer-events-none flex justify-end">
+          <span class="bg-pizarra/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm backdrop-blur-xs"></span>
+        </div>
+      </div>
+
+      <div id="route-map-footer" class="p-4 bg-white space-y-2.5 overflow-y-auto safe-bottom"></div>
+    </div>
+  </div>
+
+  <!-- MODAL INSTRUCCIONES INSTALACIÓN iOS (SAFARI) -->
+  <div id="ios-install-modal" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeIosInstallModal(event)">
+    <div id="ios-install-card" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden p-5 space-y-4 shadow-2xl safe-bottom" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- LIGHTBOX CARTEL DE EVENTO (AMPLIACIÓN LIMPIA) -->
+  <div id="poster-lightbox" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4" onclick="closePosterLightbox()">
+    <div class="relative max-w-lg w-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <button onclick="closePosterLightbox()" aria-label="Cerrar cartel" class="self-end mb-2 bg-white/15 hover:bg-white/25 text-white rounded-full p-2.5 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <img id="poster-lightbox-img" src="" alt="Cartel del evento" referrerpolicy="no-referrer" class="max-h-[82dvh] w-auto max-w-full rounded-2xl shadow-2xl object-contain bg-stone-900" />
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIONES -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2 w-max max-w-[90vw]">
+    <div id="toast-msg" class="bg-pizarra text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg text-center"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y ESTADO GLOBAL
+    // =========================================================================
+    const GOOGLE_SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRQsgRk0O34OeDoI3yzsmzrpYjg9e_x0PMp7JsXP_nI4FX1KQmoMmxzNFGSYemj_mbYxCNpzCxfzFgn/pub?output=csv';
+    const ORCE_CENTER_COORDS = [37.7219, -2.4792];
+    const EVENTS_CACHE_KEY = 'orce_cached_calendar_events_v1';
+
+    let currentLang = 'es';
+    let currentTab = 'monumentos';
+    let currentMonumentoFilter = 'todos';
+    let currentGuiaFilter = 'restaurantes';
+    let isLiveSheet = false;
+
+    const now = new Date();
+    let calYear = now.getFullYear();
+    let calMonth = now.getMonth();
+    let selectedCalDate = null;
+
+    function handleImgError(imgEl, label, gradientFrom = '#B85D3B', gradientTo = '#4A5D4E') {
+      imgEl.onerror = null;
+      const safeLabel = (label || 'Orce · Geoparque').substring(0, 34);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${gradientFrom}"/>
+            <stop offset="100%" stop-color="${gradientTo}"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#g)"/>
+        <circle cx="680" cy="95" r="120" fill="rgba(255,255,255,0.08)"/>
+        <circle cx="120" cy="390" r="160" fill="rgba(255,255,255,0.06)"/>
+        <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="28" font-weight="bold">${safeLabel}</text>
+        <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-family="sans-serif" font-size="14" letter-spacing="2">ORCE · GEOPARQUE DE GRANADA</text>
+      </svg>`;
+      imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function handlePosterError(imgEl, url) {
+      imgEl.onerror = null;
+      imgEl.style.display = 'none';
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-msg');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // TEXTOS DE INTERFAZ (ES / FR / EN)
+    // =========================================================================
+    const UI_TEXTS = {
+      es: {
+        navMonumentos: 'Monumentos',
+        navActividades: 'Actividades',
+        navFiestas: 'Fiestas',
+        navGuia: 'Guía',
+        pwaTitle: 'Instala la app en tu móvil',
+        pwaSubtitle: 'Accede más rápido, sin internet y sin ocupar espacio',
+        pwaBtn: 'Añadir a inicio',
+        pwaInstalledToast: '¡Descubre Orce instalada en tu pantalla de inicio!',
+        pwaIosTitle: 'Añadir a pantalla de inicio',
+        pwaIosIntro: 'Instala Descubre Orce como aplicación en tu iPhone o iPad en dos sencillos pasos:',
+        pwaIosStep1: 'Pulsa el botón Compartir (el cuadrado con la flecha hacia arriba) en la barra de Safari.',
+        pwaIosStep2: 'Desliza hacia abajo y selecciona «Añadir a pantalla de inicio».',
+        pwaIosDoneBtn: 'Ya la he añadido',
+        pwaCloseLabel: 'Cerrar aviso de instalación',
+        monTitle: 'Patrimonio y Prehistoria',
+        monSubtitle: 'Monumentos históricos y yacimientos de referencia internacional',
+        filterAll: 'Todos',
+        filterMon: 'Monumentos',
+        filterPre: 'Prehistoria',
+        readMore: 'Ver ficha',
+        curiosityLabel: '¿Sabías que...?',
+        howToGet: 'Cómo llegar',
+        routeKicker: 'Mapa y ruta en Orce',
+        routeWalk: 'A pie',
+        routeDrive: 'En coche',
+        routeRecenter: 'Centrar',
+        routeLocating: 'Localizando tu posición GPS...',
+        routeReady: 'Ruta calculada desde tu ubicación actual',
+        routeGpsOffline: 'GPS por satélite activo · Cobertura débil o sin datos (mostrando mapa guardado)',
+        routeFallbackPlaza: 'Sin acceso al GPS · Mostrando ruta orientativa desde Plaza Nueva (centro de Orce)',
+        routeDistance: 'Distancia',
+        routeDuration: 'Tiempo estimado',
+        routeExternalMaps: 'Abrir en Google Maps',
+        actTitle: 'Actividades y Naturaleza',
+        actSubtitle: 'Agenda cultural, baños termales, miradores y senderismo',
+        calTitle: 'Agenda de Eventos',
+        calLive: 'En vivo',
+        calLocal: 'Local',
+        calSelectHint: 'Pulsa sobre cualquier día marcado para ver el evento.',
+        calNoEventsDay: 'No hay eventos programados para este día.',
+        calViewPoster: 'Pulsar para ampliar cartel',
+        upcomingToday: 'Hoy en Orce',
+        upcomingNext: 'Próximo evento',
+        upcomingBtn: 'Ver detalles',
+        routesTitle: 'Rutas de Senderismo',
+        routesSubtitle: 'Tracks verificados en Wikiloc y fichas descargables en PDF',
+        statDist: 'Distancia',
+        statElev: 'Desnivel +',
+        statTime: 'Tiempo',
+        btnWikiloc: 'Ver en Wikiloc',
+        btnPdf: 'Ficha PDF',
+        btnMap: 'Cómo llegar',
+        fiestasTitle: 'Fiestas y Tradición',
+        fiestasSubtitle: 'Celebraciones ancestrales que mantienen viva la identidad de Orce',
+        keyMomentsLabel: 'Momentos clave',
+        traditionLabel: 'Simbología y tradición',
+        guiaTitle: 'Guía Práctica',
+        guiaSubtitle: 'Oficina de Turismo, gastronomía, comercios y teléfonos útiles',
+        oficinaTitle: 'Oficina Municipal de Turismo',
+        oficinaDesc: 'Información sobre visitas guiadas a la Alcazaba, Museo Primeros Pobladores y rutas por el Geoparque.',
+        dirTitle: 'Dónde comer, comprar y servicios',
+        tabRestaurantes: 'Restaurantes y Bares',
+        tabCafeterias: 'Cafeterías y Pubs',
+        tabComida: 'Comercios y Panaderías',
+        tabServicios: 'Alojamiento y Servicios',
+        saboresTitle: 'Sabores de la Tierra',
+        saboresText: 'No te vayas sin probar el cordero segureño a la brasa, los embutidos caseros de matanza, las migas de pastor, los gurullos con liebre o perdiz y los dulces tradicionales de almendra y miel.',
+        consejosTitle: 'Consejos para tu visita',
+        consejosList: [
+          'Consulta previamente los horarios de visita guiada en la Oficina de Turismo (Palacio de los Segura).',
+          'En verano lleva agua, gorra y protección solar para visitar los yacimientos y atalayas.',
+          'El agua de la piscina de Fuencaliente nace todo el año a temperatura constante (aprox. 19–20 °C).'
+        ],
+        emergenciasTitle: 'Emergencias y Salud',
+        emergenciasText: 'Para cualquier urgencia sanitaria, Guardia Civil o Protección Civil marca el teléfono único gratuito 112.'
+      },
+      fr: {
+        navMonumentos: 'Monuments',
+        navActividades: 'Activités',
+        navFiestas: 'Fêtes',
+        navGuia: 'Guide',
+        pwaTitle: 'Installez l’appli sur votre mobile',
+        pwaSubtitle: 'Accès rapide, hors ligne et sans prendre de place',
+        pwaBtn: 'Ajouter à l’accueil',
+        pwaInstalledToast: 'Descubre Orce a été ajoutée à votre écran d’accueil !',
+        pwaIosTitle: 'Ajouter à l’écran d’accueil',
+        pwaIosIntro: 'Installez Descubre Orce comme application sur votre iPhone ou iPad en deux étapes :',
+        pwaIosStep1: 'Appuyez sur le bouton Partager (le carré avec une flèche vers le haut) dans Safari.',
+        pwaIosStep2: 'Faites défiler vers le bas et choisissez « Sur l’écran d’accueil ».',
+        pwaIosDoneBtn: 'C’est fait',
+        pwaCloseLabel: 'Fermer l’avis d’installation',
+        monTitle: 'Patrimoine et Préhistoire',
+        monSubtitle: 'Monuments historiques et sites archéologiques de renommée internationale',
+        filterAll: 'Tous',
+        filterMon: 'Monuments',
+        filterPre: 'Préhistoire',
+        readMore: 'Voir la fiche',
+        curiosityLabel: 'Le saviez-vous ?',
+        howToGet: 'Comment y aller',
+        routeKicker: 'Carte et itinéraire à Orce',
+        routeWalk: 'À pied',
+        routeDrive: 'En voiture',
+        routeRecenter: 'Centrer',
+        routeLocating: 'Recherche de votre position GPS...',
+        routeReady: 'Itinéraire calculé depuis votre position actuelle',
+        routeGpsOffline: 'GPS satellite actif · Signal faible ou hors ligne (carte enregistrée)',
+        routeFallbackPlaza: 'GPS indisponible · Itinéraire indicatif depuis Plaza Nueva (centre d’Orce)',
+        routeDistance: 'Distance',
+        routeDuration: 'Temps estimé',
+        routeExternalMaps: 'Ouvrir dans Google Maps',
+        actTitle: 'Activités et Nature',
+        actSubtitle: 'Agenda culturel, source thermale, belvédères et randonnées',
+        calTitle: 'Agenda des Événements',
+        calLive: 'En direct',
+        calLocal: 'Local',
+        calSelectHint: 'Appuyez sur un jour marqué pour voir l’événement.',
+        calNoEventsDay: 'Aucun événement prévu pour ce jour.',
+        calViewPoster: 'Appuyer pour agrandir l’affiche',
+        upcomingToday: 'Aujourd’hui à Orce',
+        upcomingNext: 'Prochain événement',
+        upcomingBtn: 'Voir détails',
+        routesTitle: 'Sentiers de Randonnée',
+        routesSubtitle: 'Tracés vérifiés sur Wikiloc et fiches PDF téléchargeables',
+        statDist: 'Distance',
+        statElev: 'Dénivelé +',
+        statTime: 'Durée',
+        btnWikiloc: 'Voir sur Wikiloc',
+        btnPdf: 'Fiche PDF',
+        btnMap: 'Itinéraire',
+        fiestasTitle: 'Fêtes et Traditions',
+        fiestasSubtitle: 'Célébrations ancestrales qui font vivre l’identité d’Orce',
+        keyMomentsLabel: 'Moments clés',
+        traditionLabel: 'Symbolique et tradition',
+        guiaTitle: 'Guide Pratique',
+        guiaSubtitle: 'Office de Tourisme, gastronomie, commerces et numéros utiles',
+        oficinaTitle: 'Office Municipal de Tourisme',
+        oficinaDesc: 'Informations sur les visites guidées de l’Alcazaba, du Musée des Premiers Habitants et des circuits du Géoparc.',
+        dirTitle: 'Où manger, acheter et services',
+        tabRestaurantes: 'Restaurants et Bars',
+        tabCafeterias: 'Cafés et Pubs',
+        tabComida: 'Commerces et Boulangeries',
+        tabServicios: 'Hébergement et Services',
+        saboresTitle: 'Saveurs du Terroir',
+        saboresText: 'Ne repartez pas sans goûter l’agneau segureño grillé, la charcuterie artisanale, les migas, les gurullos au lièvre ou à la perdrix et les douceurs aux amandes et au miel.',
+        consejosTitle: 'Conseils pour votre visite',
+        consejosList: [
+          'Vérifiez à l’avance les horaires des visites guidées à l’Office de Tourisme (Palacio de los Segura).',
+          'En été, emportez de l’eau, un chapeau et de la crème solaire pour visiter les sites et tours de guet.',
+          'L’eau de la source de Fuencaliente jaillit toute l’année à température constante (environ 19–20 °C).'
+        ],
+        emergenciasTitle: 'Urgences et Santé',
+        emergenciasText: 'Pour toute urgence médicale, Guardia Civil ou Protection Civile, composez le numéro gratuit 112.'
+      },
+      en: {
+        navMonumentos: 'Monuments',
+        navActividades: 'Activities',
+        navFiestas: 'Festivals',
+        navGuia: 'Guide',
+        pwaTitle: 'Install the app on your phone',
+        pwaSubtitle: 'Faster access, works offline & takes no storage',
+        pwaBtn: 'Add to Home',
+        pwaInstalledToast: 'Descubre Orce installed on your home screen!',
+        pwaIosTitle: 'Add to Home Screen',
+        pwaIosIntro: 'Install Descubre Orce as an app on your iPhone or iPad in two quick steps:',
+        pwaIosStep1: 'Tap the Share button (the square with the upward arrow) in Safari’s toolbar.',
+        pwaIosStep2: 'Scroll down and tap “Add to Home Screen”.',
+        pwaIosDoneBtn: 'I’ve added it',
+        pwaCloseLabel: 'Dismiss install banner',
+        monTitle: 'Heritage & Prehistory',
+        monSubtitle: 'Historic landmarks and world-renowned archaeological sites',
+        filterAll: 'All',
+        filterMon: 'Monuments',
+        filterPre: 'Prehistory',
+        readMore: 'View details',
+        curiosityLabel: 'Did you know...?',
+        howToGet: 'How to get there',
+        routeKicker: 'Map & route in Orce',
+        routeWalk: 'On foot',
+        routeDrive: 'By car',
+        routeRecenter: 'Centre',
+        routeLocating: 'Finding your GPS location...',
+        routeReady: 'Route calculated from your current location',
+        routeGpsOffline: 'Satellite GPS active · Weak or no signal (showing cached map)',
+        routeFallbackPlaza: 'No GPS access · Showing guide route from Plaza Nueva (Orce centre)',
+        routeDistance: 'Distance',
+        routeDuration: 'Est. time',
+        routeExternalMaps: 'Open in Google Maps',
+        actTitle: 'Activities & Nature',
+        actSubtitle: 'Cultural agenda, thermal spring, viewpoints and hiking trails',
+        calTitle: 'Events Calendar',
+        calLive: 'Live',
+        calLocal: 'Local',
+        calSelectHint: 'Tap any highlighted day to view event details.',
+        calNoEventsDay: 'No events scheduled for this day.',
+        calViewPoster: 'Tap to enlarge poster',
+        upcomingToday: 'Today in Orce',
+        upcomingNext: 'Upcoming event',
+        upcomingBtn: 'View details',
+        routesTitle: 'Hiking Trails',
+        routesSubtitle: 'Verified Wikiloc tracks and downloadable PDF trail sheets',
+        statDist: 'Distance',
+        statElev: 'Elev. gain',
+        statTime: 'Duration',
+        btnWikiloc: 'View on Wikiloc',
+        btnPdf: 'PDF Sheet',
+        btnMap: 'Directions',
+        fiestasTitle: 'Festivals & Tradition',
+        fiestasSubtitle: 'Ancestral celebrations keeping Orce’s identity alive',
+        keyMomentsLabel: 'Key highlights',
+        traditionLabel: 'Symbolism & tradition',
+        guiaTitle: 'Practical Guide',
+        guiaSubtitle: 'Tourist Office, local gastronomy, shops and useful contacts',
+        oficinaTitle: 'Municipal Tourist Office',
+        oficinaDesc: 'Information on guided tours to the Alcazaba, First Settlers Museum and Geopark routes.',
+        dirTitle: 'Where to eat, shop & services',
+        tabRestaurantes: 'Restaurants & Bars',
+        tabCafeterias: 'Cafés & Pubs',
+        tabComida: 'Shops & Bakeries',
+        tabServicios: 'Stay & Services',
+        saboresTitle: 'Local Flavours',
+        saboresText: 'Do not leave without trying grilled Segureño lamb, homemade cured sausages, shepherd’s migas, gurullos stew with hare or partridge, and traditional almond and honey sweets.',
+        consejosTitle: 'Tips for your visit',
+        consejosList: [
+          'Check guided tour schedules in advance at the Tourist Office (Palacio de los Segura).',
+          'In summer, carry water, a hat and sun protection when visiting archaeological sites and watchtowers.',
+          'The spring water at Fuencaliente flows year-round at a constant temperature (approx. 19–20 °C).'
+        ],
+        emergenciasTitle: 'Emergencies & Health',
+        emergenciasText: 'For any medical emergency, Guardia Civil or Civil Protection, dial the free European emergency number 112.'
+      }
+    };
+
+    // =========================================================================
+    // DATOS: MONUMENTOS Y PREHISTORIA (CON COORDENADAS REALES EN ORCE)
+    // =========================================================================
+    const MONUMENTOS_DATA = [
+      {
+        id: 'alcazaba',
+        categoria: 'monumentos',
+        foto: 'fotos/alcazaba.jpg',
+        coords: [37.7216, -2.4796],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7216,-2.4796',
+        es: {
+          nombre: 'Alcazaba de las Siete Torres',
+          epoca: 'Siglos XI – XVI · Fortaleza Nazarí y Cristiana',
+          resumen: 'Imponente fortaleza medieval que preside el casco histórico de Orce con su emblemática Torre del Homenaje.',
+          historia: 'De origen almohade y ampliada en época nazarí como baluarte defensivo de la frontera norte del Reino de Granada, la Alcazaba de las Siete Torres fue reformada tras la conquista cristiana en 1488. Destaca su majestuosa Torre del Homenaje de sillería y tapial, desde donde se controlaban los pasos naturales entre Andalucía y el Levante.',
+          curiosidad: 'Su nombre proviene de las siete torres que articulaban su recinto amurallado defensivo, concebidas para resistir asedios en plena frontera nazarí.'
+        },
+        fr: {
+          nombre: 'Alcazaba de las Siete Torres',
+          epoca: 'XIe – XVIe siècles · Forteresse nasride et chrétienne',
+          resumen: 'Imposante forteresse médiévale dominant le centre historique d’Orce avec son emblématique donjon.',
+          historia: 'D’origine almohade et agrandie à l’époque nasride comme bastion défensif de la frontière nord du Royaume de Grenade, l’Alcazaba de las Siete Torres fut remaniée après la conquête chrétienne en 1488. Son majestueux donjon en pierre de taille et pisé surveillait les passages naturels entre l’Andalousie et le Levant.',
+          curiosidad: 'Son nom vient des sept tours qui articulaient son enceinte fortifiée pour résister aux sièges à la frontière nasride.'
+        },
+        en: {
+          nombre: 'Alcazaba de las Siete Torres',
+          epoca: '11th – 16th Centuries · Nasrid & Christian Fortress',
+          resumen: 'Imposing medieval fortress overlooking Orce’s historic centre with its iconic Keep Tower.',
+          historia: 'Originally Almohad and expanded during the Nasrid period as a defensive stronghold on the northern border of the Kingdom of Granada, the Alcazaba de las Siete Torres was remodelled after the Christian conquest in 1488. Its ashlar and rammed-earth Keep Tower controlled key passes between Andalusia and the Levant.',
+          curiosidad: 'Its name comes from the seven towers that reinforced its defensive walls along the Nasrid frontier.'
+        }
+      },
+      {
+        id: 'palacio-segura',
+        categoria: 'monumentos',
+        foto: 'fotos/palacio-segura.jpg',
+        coords: [37.7219, -2.4785],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7219,-2.4785',
+        es: {
+          nombre: 'Palacio de los Segura',
+          epoca: 'Siglos XVI – XVII · Arquitectura Señorial',
+          resumen: 'Elegante casa-palacio renacentista con patio porticado de columnas y artesonados de madera.',
+          historia: 'Construido por la familia Segura tras el repartimiento de tierras posterior a la Reconquista, este palacio refleja el esplendor nobiliario de Orce durante la Edad Moderna. Su patio interior con columnas toscanas, galería superior de madera y portada blasonada alberga hoy actividades culturales y la Oficina de Turismo.',
+          curiosidad: 'La tradición oral de Orce conserva numerosas leyendas sobre sus estancias históricas, convirtiéndolo en parada obligada de las rutas nocturnas.'
+        },
+        fr: {
+          nombre: 'Palacio de los Segura',
+          epoca: 'XVIe – XVIIe siècles · Architecture seigneuriale',
+          resumen: 'Élégante demeure Renaissance dotée d’un patio à colonnades et de plafonds à caissons en bois.',
+          historia: 'Édifié par la famille Segura après la Reconquête, ce palais reflète la splendeur nobiliaire d’Orce à l’époque moderne. Son patio intérieur à colonnes toscanes et sa galerie en bois abritent aujourd’hui des expositions et l’Office de Tourisme.',
+          curiosidad: 'La tradition orale d’Orce conserve de célèbres légendes autour de ses salles historiques.'
+        },
+        en: {
+          nombre: 'Palacio de los Segura',
+          epoca: '16th – 17th Centuries · Renaissance Manor',
+          resumen: 'Elegant Renaissance manor house featuring a colonnaded courtyard and timber galleries.',
+          historia: 'Built by the Segura family following the Reconquista, this palace reflects Orce’s noble heritage in the Early Modern era. Its Tuscan-columned courtyard and carved wooden galleries now house cultural exhibitions and the Tourist Office.',
+          curiosidad: 'Local folklore preserves intriguing legends tied to its historic rooms, making it a highlight of evening guided walks.'
+        }
+      },
+      {
+        id: 'iglesia-santa-maria',
+        categoria: 'monumentos',
+        foto: 'fotos/iglesia-santa-maria.jpg',
+        coords: [37.7213, -2.4789],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7213,-2.4789',
+        es: {
+          nombre: 'Iglesia de Santa María de la Anunciación',
+          epoca: 'Siglos XVI – XVIII · Estilo Renacentista y Barroco',
+          resumen: 'Templo parroquial principal de Orce, erigido sobre la antigua mezquita mayor junto a la Plaza Nueva.',
+          historia: 'Levantada tras la incorporación de Orce a la Corona de Castilla, su construcción se prolongó durante los siglos XVI y XVII combinando sobriedad renacentista en su portada de piedra con ampliaciones barrocas en sus capillas y torre campanario.',
+          curiosidad: 'Su torre campanario dialoga visualmente con la Torre del Homenaje de la Alcazaba, dibujando la silueta más característica de Orce.'
+        },
+        fr: {
+          nombre: 'Iglesia de Santa María de la Anunciación',
+          epoca: 'XVIe – XVIIIe siècles · Renaissance et Baroque',
+          resumen: 'Église paroissiale principale d’Orce, édifiée à l’emplacement de l’ancienne grande mosquée.',
+          historia: 'Érigée après le rattachement d’Orce à la Couronne de Castille, sa construction s’étendit sur les XVIe et XVIIe siècles, mêlant portail Renaissance en pierre et chapelles baroques.',
+          curiosidad: 'Son clocher dialogue avec le donjon de l’Alcazaba, dessinant la silhouette emblématique d’Orce.'
+        },
+        en: {
+          nombre: 'Iglesia de Santa María de la Anunciación',
+          epoca: '16th – 18th Centuries · Renaissance & Baroque',
+          resumen: 'Main parish church of Orce, built on the site of the former main mosque next to Plaza Nueva.',
+          historia: 'Erected after Orce joined the Crown of Castile, its construction spanned the 16th and 17th centuries, blending a stone Renaissance portal with Baroque chapels and bell tower.',
+          curiosidad: 'Its bell tower pairs with the Alcazaba Keep to create Orce’s most iconic skyline.'
+        }
+      },
+      {
+        id: 'atalaya-salar',
+        categoria: 'monumentos',
+        foto: 'fotos/atalaya.jpg',
+        coords: [37.7524, -2.4735],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7524,-2.4735',
+        es: {
+          nombre: 'Atalayas de la Umbría y del Salar',
+          epoca: 'Siglos XIII – XIV · Red Defensiva Nazarí (BIC)',
+          resumen: 'Torres vigía cilíndricas de mampostería que alertaban mediante señales de humo y fuego ante incursiones.',
+          historia: 'Situadas en cerros estratégicos dominando el corredor del Altiplano, las atalayas de la Umbría y del Salar formaban parte del sistema de alerta temprana del Reino Nazarí de Granada. Comunicaban visualmente la frontera con la Alcazaba de Orce y las fortalezas vecinas de Galera y Huéscar.',
+          curiosidad: 'Sus puertas de acceso estaban situadas a varios metros de altura y solo se alcanzaban mediante escalas de cuerda que se retiraban en caso de peligro.'
+        },
+        fr: {
+          nombre: 'Atalayas de la Umbría y del Salar',
+          epoca: 'XIIIe – XIVe siècles · Tours de guet nasrides',
+          resumen: 'Tours de guet cylindriques en maçonnerie qui transmettaient des alertes par signaux de fumée et de feu.',
+          historia: 'Dressées sur des collines stratégiques dominant l’Altiplano, ces tours faisaient partie du système d’alerte avancée du Royaume nasride de Grenade en liaison visuelle directe avec l’Alcazaba d’Orce.',
+          curiosidad: 'Leur porte d’accès se trouvait à plusieurs mètres du sol et n’était accessible que par une échelle de corde.'
+        },
+        en: {
+          nombre: 'Atalayas de la Umbría y del Salar',
+          epoca: '13th – 14th Centuries · Nasrid Watchtowers',
+          resumen: 'Cylindrical stone watchtowers that relayed border alerts using smoke and fire signals.',
+          historia: 'Perched on strategic ridges overlooking the Altiplano corridor, the Umbría and Salar watchtowers formed part of the Nasrid Kingdom of Granada’s early-warning network, linked visually to Orce’s Alcazaba.',
+          curiosidad: 'Their entrances were built several metres above ground and could only be reached with removable rope ladders.'
+        }
+      },
+      {
+        id: 'fuente-cuatro-canos',
+        categoria: 'monumentos',
+        foto: 'fotos/fuente-cuatro-canos.jpg',
+        coords: [37.7204, -2.4783],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7204,-2.4783',
+        es: {
+          nombre: 'Fuente de los Cuatro Caños y Lavadero',
+          epoca: 'Arquitectura Tradicional del Agua',
+          resumen: 'Histórico conjunto hidráulico alimentado por los manantiales subterráneos que dan vida a la vega de Orce.',
+          historia: 'El agua ha sido siempre el alma de Orce. La Fuente de los Cuatro Caños y el antiguo lavadero público constituyeron durante siglos el principal punto de abastecimiento doméstico y encuentro social de los vecinos, aprovechando el caudal continuo procedente de los acuíferos calizos.',
+          curiosidad: 'Sus cuatro caños manan sin interrupción durante todo el año, incluso en los veranos más secos del Altiplano.'
+        },
+        fr: {
+          nombre: 'Fuente de los Cuatro Caños y Lavadero',
+          epoca: 'Architecture hydraulique traditionnelle',
+          resumen: 'Ensemble hydraulique historique alimenté par les sources souterraines qui irriguent la vallée d’Orce.',
+          historia: 'La Fuente de los Cuatro Caños et l’ancien lavoir public ont constitué pendant des siècles le principal point d’approvisionnement en eau et de rencontre sociale des habitants d’Orce.',
+          curiosidad: 'Ses quatre becs coulent sans interruption toute l’année, même lors des étés les plus secs.'
+        },
+        en: {
+          nombre: 'Fuente de los Cuatro Caños y Lavadero',
+          epoca: 'Traditional Hydraulic Heritage',
+          resumen: 'Historic fountain and washhouse fed by the underground springs that sustain Orce’s fertile valley.',
+          historia: 'For centuries, the Four-Spout Fountain and historic public washhouse served as the main water supply and social gathering spot for local residents.',
+          curiosidad: 'Its four spouts flow continuously all year round, even during the driest Altiplano summers.'
+        }
+      },
+      {
+        id: 'museo-jose-gibert',
+        categoria: 'prehistoria',
+        foto: 'fotos/museo-jose-gibert.jpg',
+        coords: [37.7219, -2.4786],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7219,-2.4786',
+        es: {
+          nombre: 'Museo Primeros Pobladores «Josep Gibert»',
+          epoca: 'Pleistoceno Inferior · 1,4 Millones de Años',
+          resumen: 'Centro de referencia sobre la llegada de los primeros homínidos a Europa Occidental.',
+          historia: 'Ubicado junto al Palacio de los Segura, este museo reúne hallazgos originales, réplicas científicas y reconstrucciones paleoambientales de los yacimientos de Orce. Permite comprender cómo era el gran lago pleistoceno que ocupaba la cuenca de Guadix-Baza y la fauna que convivió con los primeros humanos europeos.',
+          curiosidad: 'Lleva el nombre del paleontólogo Josep Gibert, pionero que descubrió y defendió la antigüedad excepcional de los yacimientos de Orce.'
+        },
+        fr: {
+          nombre: 'Museo Primeros Pobladores «Josep Gibert»',
+          epoca: 'Pléistocène inférieur · 1,4 million d’années',
+          resumen: 'Centre de référence sur l’arrivée des premiers hominidés en Europe occidentale.',
+          historia: 'Situé à côté du Palacio de los Segura, ce musée présente des découvertes originales et des reconstitutions paléoenvironnementales des gisements d’Orce et de l’ancien lac de Guadix-Baza.',
+          curiosidad: 'Il porte le nom du paléontologue Josep Gibert, pionnier des recherches préhistoriques à Orce.'
+        },
+        en: {
+          nombre: 'Museo Primeros Pobladores “Josep Gibert”',
+          epoca: 'Early Pleistocene · 1.4 Million Years Ago',
+          resumen: 'Reference museum dedicated to the earliest hominins to reach Western Europe.',
+          historia: 'Located beside the Palacio de los Segura, this museum displays original fossils, replicas and palaeoenvironmental reconstructions of Orce’s sites and the ancient Guadix-Baza lake.',
+          curiosidad: 'Named after palaeontologist Josep Gibert, who pioneered research into Orce’s extraordinary antiquity.'
+        }
+      },
+      {
+        id: 'fuente-nueva',
+        categoria: 'prehistoria',
+        foto: 'fotos/fuente-nueva.jpg',
+        coords: [37.7176, -2.4465],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7176,-2.4465',
+        es: {
+          nombre: 'Yacimientos de Fuente Nueva 3 y Barranco León',
+          epoca: '1,4 Millones de Años · Cuna de la Prehistoria Europea',
+          resumen: 'Uno de los enclaves arqueopaleontológicos más antiguos de Eurasia con industria lítica y fauna gigante.',
+          historia: 'En Barranco León se halló el diente de leche humano más antiguo de Europa Occidental (1,4 millones de años), mientras que Fuente Nueva 3 conserva un extraordinario festín prehistórico donde homínidos y hienas gigantes compitieron por el aprovechamiento de un mamut meridional.',
+          curiosidad: 'Los sedimentos lacustres sellaron el yacimiento como una cápsula del tiempo, conservando miles de herramientas de sílex y huesos de hipopótamos, tigres dientes de sable y mamuts.'
+        },
+        fr: {
+          nombre: 'Yacimientos de Fuente Nueva 3 y Barranco León',
+          epoca: '1,4 million d’années · Berceau de la préhistoire européenne',
+          resumen: 'L’un des plus anciens sites archéologiques d’Eurasie avec industrie lithique et mégafaune.',
+          historia: 'Barranco León a livré la plus ancienne dent humaine d’Europe occidentale (1,4 million d’années), tandis que Fuente Nueva 3 conserve les traces du dépeçage d’un mammouth méridional.',
+          curiosidad: 'Les sédiments lacustres ont préservé des milliers d’outils en silex ainsi que des fossiles d’hippopotames et de tigres à dents de sabre.'
+        },
+        en: {
+          nombre: 'Yacimientos de Fuente Nueva 3 y Barranco León',
+          epoca: '1.4 Million Years Ago · Cradle of European Prehistory',
+          resumen: 'Among the oldest archaeological sites in Eurasia with stone tools and Pleistocene megafauna.',
+          historia: 'Barranco León yielded Western Europe’s oldest human fossil (a 1.4-million-year-old milk tooth), while Fuente Nueva 3 preserves evidence of early hominins and giant hyenas scavenging a southern mammoth.',
+          curiosidad: 'Lake sediments sealed the site like a time capsule, preserving thousands of flint tools alongside hippo, sabre-toothed cat and mammoth remains.'
+        }
+      },
+      {
+        id: 'cerro-virgen',
+        categoria: 'prehistoria',
+        foto: 'fotos/cerro-virgen.jpg',
+        coords: [37.7248, -2.4952],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7248,-2.4952',
+        es: {
+          nombre: 'Poblado Prehistórico del Cerro de la Virgen',
+          epoca: 'Edad del Cobre y Edad del Bronce · Cultura Argárica',
+          resumen: 'Asentamiento fortificado sobre un espolón rocoso junto al río Orce con murallas y viviendas circulares.',
+          historia: 'Ocupado de forma continuada desde el Calcolítico hasta la Edad del Bronce (Cultura de El Argar), el Cerro de la Virgen fue un poblado estratégico con complejo sistema defensivo, viviendas de zócalo de piedra y una notable actividad metalúrgica y agrícola.',
+          curiosidad: 'En sus excavaciones se documentó una de las acequias de riego prehistóricas más antiguas de la Península Ibérica.'
+        },
+        fr: {
+          nombre: 'Poblado Prehistórico del Cerro de la Virgen',
+          epoca: 'Âge du Cuivre et Âge du Bronze · Culture d’El Argar',
+          resumen: 'Village fortifié sur un éperon rocheux surplombant la rivière Orce.',
+          historia: 'Occupé du Chalcolithique à l’Âge du Bronze, le Cerro de la Virgen disposait d’un système défensif élaboré et d’une importante activité métallurgique et agricole.',
+          curiosidad: 'Les fouilles y ont révélé l’un des plus anciens canaux d’irrigation préhistoriques de la péninsule Ibérique.'
+        },
+        en: {
+          nombre: 'Poblado Prehistórico del Cerro de la Virgen',
+          epoca: 'Copper & Bronze Age · Argaric Culture',
+          resumen: 'Fortified prehistoric settlement perched on a rocky spur above the Orce river.',
+          historia: 'Continuously inhabited from the Chalcolithic into the Bronze Age, Cerro de la Virgen featured stone defensive walls, circular dwellings and advanced metallurgy and farming.',
+          curiosidad: 'Excavations uncovered one of the oldest prehistoric irrigation channels in the Iberian Peninsula.'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // DATOS: ACTIVIDADES (FUENCALIENTE, RAPAMONTERAS Y RUTAS)
+    // =========================================================================
+    const FUENCALIENTE_DATA = {
+      foto: 'fotos/fuencaliente.jpg',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Manantial+de+Fuencaliente+Orce+Granada',
+      es: {
+        badge: 'Manantial Natural · Baño Todo el Año',
+        titulo: 'Manantial y Piscina de Fuencaliente',
+        subtitulo: 'Aguas cristalinas a 19–20 °C constantes y fondo de arena natural',
+        descripcion: 'A menos de 2 km del casco urbano de Orce brota este singular manantial natural de aguas templadas y cristalinas que alimenta una amplia piscina de fondo de arena natural rodeada de arboleda y merenderos.',
+        servicios: 'Cuenta con zona de césped y sombra natural, merenderos y chiringuito abierto durante la temporada estival.',
+        aviso: 'Nota importante: Fuera de la temporada de verano las escaleras metálicas de acceso al agua se retiran por mantenimiento; extrema la precaución si te acercas al borde.'
+      },
+      fr: {
+        badge: 'Source Naturelle · Baignade Toute l’Année',
+        titulo: 'Manantial y Piscina de Fuencaliente',
+        subtitulo: 'Eaux cristallines à 19–20 °C constants et fond de sable naturel',
+        descripcion: 'À moins de 2 km du centre d’Orce jaillit cette source naturelle aux eaux tièdes et limpides alimentant un grand bassin à fond de sable entouré d’arbres et d’aires de pique-nique.',
+        servicios: 'Pelouse ombragée, tables de pique-nique et buvette ouverte durant la saison estivale.',
+        aviso: 'Remarque importante : hors saison estivale, les échelles métalliques d’accès à l’eau sont retirées pour entretien ; soyez prudent près du bord.'
+      },
+      en: {
+        badge: 'Natural Spring · Year-Round Waters',
+        titulo: 'Manantial y Piscina de Fuencaliente',
+        subtitulo: 'Crystal-clear waters at a constant 19–20 °C with a natural sandy bed',
+        descripcion: 'Less than 2 km from Orce town centre, this remarkable natural spring feeds a spacious sandy-bottomed pool surrounded by shade trees and picnic areas.',
+        servicios: 'Features grassy lawns, natural shade, picnic tables and a seasonal summer snack bar.',
+        aviso: 'Important note: Outside the summer season the metal pool ladders are removed for maintenance; take care near the edge.'
+      }
+    };
+
+    const RAPAMONTERAS_DATA = {
+      foto: 'fotos/cruz-rapamonteras.jpg',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=37.7186,-2.4824',
+      es: {
+        badge: 'Mirador Panorámico · Puesta de Sol',
+        titulo: 'Mirador de la Cruz de Rapamonteras',
+        subtitulo: 'Vistas privilegiadas sobre Orce, la Alcazaba y el Geoparque',
+        descripcion: 'Situado en lo alto del cerro que domina el barrio de las cuevas, este mirador ofrece una panorámica inolvidable de toda la vega de Orce, la Alcazaba de las Siete Torres y las cumbres de La Sagra al atardecer.'
+      },
+      fr: {
+        badge: 'Belvédère Panoramique · Coucher de Soleil',
+        titulo: 'Mirador de la Cruz de Rapamonteras',
+        subtitulo: 'Vue privilégiée sur Orce, l’Alcazaba et le Géoparc',
+        descripcion: 'Situé au sommet de la colline surplombant le quartier troglodytique, ce belvédère offre un panorama inoubliable sur Orce, l’Alcazaba et le massif de La Sagra au coucher du soleil.'
+      },
+      en: {
+        badge: 'Panoramic Viewpoint · Sunset Spot',
+        titulo: 'Mirador de la Cruz de Rapamonteras',
+        subtitulo: 'Sweeping views over Orce, the Alcazaba and the Geopark',
+        descripcion: 'Set atop the hill overlooking the cave-dwelling quarter, this viewpoint offers unforgettable sunset panoramas across Orce, the Alcazaba fortress and La Sagra peak.'
+      }
+    };
+
+    const RUTAS_DATA = [
+      {
+        id: 'ruta-salar',
+        distancia: '8,4 km',
+        desnivelPos: '+210 m',
+        desnivelNeg: '-210 m',
+        altMax: '1.085 m',
+        altMin: '915 m',
+        wikilocUrl: 'https://es.wikiloc.com/rutas-senderismo/orce-torre-atalaya-del-salar-15678921',
+        pdfFilename: 'Ruta_Torre_Atalaya_El_Salar_Orce.pdf',
+        es: {
+          nombre: 'Sendero a la Torre Atalaya de El Salar',
+          tipo: 'Circular',
+          dificultad: 'Moderada',
+          tiempo: '2 h 30 min',
+          descripcion: 'Recorrido panorámico que parte del entorno del bosque y asciende suavemente entre espartales y barrancos del Geoparque hasta la torre vigía nazarí de El Salar.',
+          aviso: 'Sin fuentes de agua en el trayecto; lleva cantimplora y calzado de montaña con buen agarre.'
+        },
+        fr: {
+          nombre: 'Sendero a la Torre Atalaya de El Salar',
+          tipo: 'Boucle',
+          dificultad: 'Modérée',
+          tiempo: '2 h 30 min',
+          descripcion: 'Itinéraire panoramique montant doucement à travers les paysages du Géoparc jusqu’à la tour de guet nasride d’El Salar.',
+          aviso: 'Aucun point d’eau sur le parcours ; emportez une gourde et de bonnes chaussures de marche.'
+        },
+        en: {
+          nombre: 'Sendero a la Torre Atalaya de El Salar',
+          tipo: 'Loop',
+          dificultad: 'Moderate',
+          tiempo: '2 h 30 min',
+          descripcion: 'Scenic trail ascending gently across Geopark badlands and esparto hills up to the Nasrid watchtower of El Salar.',
+          aviso: 'No water fountains along the route; bring water and sturdy hiking footwear.'
+        },
+        pdfData: {
+          isLoop: true,
+          coordsInicio: '37.7235, -2.4760',
+          coordsDestino: '37.7524, -2.4735',
+          mapPoints: [
+            { x: 0.14, y: 0.78, label: 'Salida (Orce)' },
+            { x: 0.36, y: 0.56, label: 'Rambla' },
+            { x: 0.65, y: 0.24, label: 'Atalaya El Salar' },
+            { x: 0.84, y: 0.52, label: 'Mirador Altiplano' },
+            { x: 0.45, y: 0.82, label: 'Regreso' }
+          ],
+          hitos: [
+            'Salida desde la zona norte del casco urbano hacia el camino rural de El Salar.',
+            'Ascenso progresivo por lomas calizas con vistas abiertas a la hoya de Baza.',
+            'Llegada a la Torre Atalaya de El Salar (siglo XIV), Bien de Interés Cultural.',
+            'Descenso por pista tradicional de regreso a Orce.'
+          ],
+          consejos: [
+            'Evitar las horas centrales del día en julio y agosto.',
+            'Respetar el entorno protegido del monumento evitando subirse a los muros.'
+          ]
+        }
+      },
+      {
+        id: 'ruta-cerro-virgen',
+        distancia: '6,2 km',
+        desnivelPos: '+145 m',
+        desnivelNeg: '-145 m',
+        altMax: '985 m',
+        altMin: '890 m',
+        wikilocUrl: 'https://es.wikiloc.com/rutas-senderismo/orce-cerro-de-la-virgen-vega-23456789',
+        pdfFilename: 'Ruta_Cerro_de_la_Virgen_Orce.pdf',
+        es: {
+          nombre: 'Ruta de la Vega y Cerro de la Virgen',
+          tipo: 'Circular',
+          dificultad: 'Fácil',
+          tiempo: '1 h 50 min',
+          descripcion: 'Paseo muy agradable entre huertas tradicionales, alamedas junto al río Orce y subida al poblado argárico del Cerro de la Virgen.',
+          aviso: 'Tramo final con pendiente corta y pedregosa hasta la cima del cerro.'
+        },
+        fr: {
+          nombre: 'Ruta de la Vega y Cerro de la Virgen',
+          tipo: 'Boucle',
+          dificultad: 'Facile',
+          tiempo: '1 h 50 min',
+          descripcion: 'Promenade agréable à travers les vergers traditionnels le long de la rivière Orce jusqu’au site préhistorique du Cerro de la Virgen.',
+          aviso: 'Courte montée caillouteuse sur la dernière portion menant au sommet.'
+        },
+        en: {
+          nombre: 'Ruta de la Vega y Cerro de la Virgen',
+          tipo: 'Loop',
+          dificultad: 'Easy',
+          tiempo: '1 h 50 min',
+          descripcion: 'Pleasant walk through traditional orchards along the Orce river ascending to the Bronze Age settlement of Cerro de la Virgen.',
+          aviso: 'Short rocky incline on the final stretch up to the hilltop.'
+        },
+        pdfData: {
+          isLoop: true,
+          coordsInicio: '37.7219, -2.4792',
+          coordsDestino: '37.7248, -2.4952',
+          mapPoints: [
+            { x: 0.82, y: 0.68, label: 'Plaza Nueva' },
+            { x: 0.56, y: 0.76, label: 'Vega del Río' },
+            { x: 0.18, y: 0.34, label: 'Cerro de la Virgen' },
+            { x: 0.48, y: 0.28, label: 'Cuevas' }
+          ],
+          hitos: [
+            'Inicio en el centro de Orce descendiendo hacia la ribera del río.',
+            'Tramo llano entre alamedas y huertas históricas de regadío.',
+            'Ascenso al espolón del Cerro de la Virgen con vistas al valle.'
+          ],
+          consejos: [
+            'Ideal para realizar en familia al atardecer.',
+            'Seguir siempre los senderos marcados junto al área arqueológica.'
+          ]
+        }
+      },
+      {
+        id: 'ruta-mimbrera',
+        distancia: '9,6 km',
+        desnivelPos: '+190 m',
+        desnivelNeg: '-190 m',
+        altMax: '1.040 m',
+        altMin: '910 m',
+        wikilocUrl: 'https://es.wikiloc.com/rutas-senderismo/orce-mimbrera-cueva-don-bruno-34567890',
+        pdfFilename: 'Ruta_Mimbrera_Cueva_Don_Bruno_Orce.pdf',
+        es: {
+          nombre: 'Sendero de la Mimbrera · Cortijo Cueva Don Bruno',
+          tipo: 'Circular',
+          dificultad: 'Fácil – Moderada',
+          tiempo: '2 h 45 min',
+          descripcion: 'Itinerario que enlaza el paraje natural de La Mimbrera y las formaciones de cárcavas del Geoparque con las casas-cueva tradicionales del entorno de Don Bruno.',
+          aviso: 'Presta atención al cruzar la carretera comarcal en el tramo de enlace.'
+        },
+        fr: {
+          nombre: 'Sendero de la Mimbrera · Cortijo Cueva Don Bruno',
+          tipo: 'Boucle',
+          dificultad: 'Facile – Modérée',
+          tiempo: '2 h 45 min',
+          descripcion: 'Itinéraire reliant le site naturel de La Mimbrera et les formations du Géoparc aux habitations troglodytiques traditionnelles.',
+          aviso: 'Soyez vigilant lors de la traversée de la route départementale.'
+        },
+        en: {
+          nombre: 'Sendero de la Mimbrera · Cortijo Cueva Don Bruno',
+          tipo: 'Loop',
+          dificultad: 'Easy – Moderate',
+          tiempo: '2 h 45 min',
+          descripcion: 'Trail linking the natural grove of La Mimbrera and Geopark gullies with traditional cave dwellings around Cortijo Cueva Don Bruno.',
+          aviso: 'Take care when crossing the local road along the connecting stretch.'
+        },
+        pdfData: {
+          isLoop: true,
+          coordsInicio: '37.7195, -2.4750',
+          coordsDestino: '37.7040, -2.4620',
+          mapPoints: [
+            { x: 0.22, y: 0.30, label: 'La Mimbrera' },
+            { x: 0.52, y: 0.45, label: 'Cárcavas' },
+            { x: 0.78, y: 0.72, label: 'Cueva Don Bruno' },
+            { x: 0.40, y: 0.76, label: 'Camino Real' }
+          ],
+          hitos: [
+            'Salida desde el parque y alameda de La Mimbrera.',
+            'Recorrido por caminos agrícolas entre cárcavas arcillosas.',
+            'Paso por el conjunto tradicional de Cortijo Cueva Don Bruno.'
+          ],
+          consejos: [
+            'Llevar agua suficiente y protección solar.',
+            'Extremar precaución en el cruce de carretera.'
+          ]
+        }
+      }
+    ];
+
+    // =========================================================================
+    // DATOS: FIESTAS Y TRADICIÓN
+    // =========================================================================
+    const FIESTAS_DATA = [
+      {
+        id: 'san-anton',
+        foto: 'fotos/san-anton.jpg',
+        es: {
+          nombre: 'Fiestas de San Antón y Hogueras',
+          fecha: '16 y 17 de enero',
+          resumen: 'Noche mágica de grandes hogueras vecinales en plazas y barrios con productos de la matanza y música tradicional.',
+          historia: 'La víspera de San Antón los vecinos reúnen leña de olivo y encina para encender grandes lumbres en cada barrio de Orce. Alrededor del fuego se comparten carnes a la brasa, vino del país y cantes populares hasta bien entrada la madrugada.',
+          simbologia: 'El fuego purificador protege a los animales de labor y celebra la abundancia de la matanza tradicional en pleno invierno del Altiplano.'
+        },
+        fr: {
+          nombre: 'Fiestas de San Antón y Hogueras',
+          fecha: '16 et 17 janvier',
+          resumen: 'Nuit magique de grands feux de joie dans chaque quartier avec grillades et musique traditionnelle.',
+          historia: 'La veille de la Saint-Antoine, les habitants allument de grands feux de bois d’olivier et de chêne dans les rues d’Orce pour partager grillades et chants populaires.',
+          simbologia: 'Le feu purificateur protège les animaux et célèbre les traditions hivernales de l’Altiplano.'
+        },
+        en: {
+          nombre: 'Fiestas de San Antón y Hogueras',
+          fecha: 'January 16 & 17',
+          resumen: 'Magical night of neighbourhood bonfires with grilled local delicacies and traditional music.',
+          historia: 'On the eve of Saint Anthony, residents gather olive and oak wood to light roaring bonfires across Orce’s neighbourhoods, sharing grilled meats and folk songs.',
+          simbologia: 'The purifying fire traditionally blesses livestock and celebrates mid-winter hospitality.'
+        }
+      },
+      {
+        id: 'san-sebastian',
+        foto: 'fotos/san-sebastian.jpg',
+        es: {
+          nombre: 'Fiestas Patronales de San Sebastián',
+          fecha: '19 al 21 de enero',
+          resumen: 'Danzantes, soldados, carretillas de pólvora y subida en romería a la ermita del Santo.',
+          historia: 'Declaradas de gran arraigo histórico, las fiestas en honor a San Sebastián combinan el fervor religioso con el estruendo de las carretillas de fuego, las mudanzas de los danzantes y las escuadras de soldados acompañando al patrón.',
+          elementosClave: [
+            'Danzantes y Soldados: indumentaria tradicional y coreografías ancestrales.',
+            'Carretillas de fuego: espectáculo pirotécnico nocturno en la Plaza Nueva.',
+            'Romería a la Ermita: acompañamiento popular por las calles del municipio.'
+          ],
+          curiosidad: 'Los trajes y bandas de los danzantes pasan de generación en generación dentro de las familias de Orce.'
+        },
+        fr: {
+          nombre: 'Fiestas Patronales de San Sebastián',
+          fecha: '19 au 21 janvier',
+          resumen: 'Danseurs traditionnels, soldats, feux d’artifice et procession vers l’ermitage du saint patron.',
+          historia: 'Les fêtes patronales de Saint-Sébastien mêlent ferveur populaire, danses ancestrales et spectacles pyrotechniques nocturnes sur la Plaza Nueva.',
+          elementosClave: [
+            'Danseurs et Soldats : costumes traditionnels et chorégraphies ancestrales.',
+            'Carretillas de feu : spectacle pyrotechnique nocturne.',
+            'Procession : accompagnement populaire jusqu’à l’ermitage.'
+          ],
+          curiosidad: 'Les costumes des danseurs se transmettent de génération en génération au sein des familles d’Orce.'
+        },
+        en: {
+          nombre: 'Fiestas Patronales de San Sebastián',
+          fecha: 'January 19 – 21',
+          resumen: 'Traditional dancers, ceremonial soldiers, firecrackers and pilgrimage to the Saint’s hermitage.',
+          historia: 'Orce’s patron saint festival blends centuries-old folk dances, ceremonial soldier squads and thrilling nighttime pyrotechnics in Plaza Nueva.',
+          elementosClave: [
+            'Dancers & Soldiers: traditional attire and ancestral folk choreography.',
+            'Firewheel displays: dramatic nighttime fireworks in Plaza Nueva.',
+            'Hermitage Pilgrimage: lively procession through the historic streets.'
+          ],
+          curiosidad: 'The dancers’ sashes and costumes are passed down from generation to generation within local families.'
+        }
+      },
+      {
+        id: 'semana-santa',
+        foto: 'fotos/semana-santa.jpg',
+        es: {
+          nombre: 'Semana Santa en Orce',
+          fecha: 'Marzo / Abril',
+          resumen: 'Procesiones solemnes entre calles encaladas al pie de la Alcazaba y repostería tradicional de Vigilia.',
+          historia: 'Las cofradías locales recorren el casco antiguo acompañadas por bandas de música y saetas espontáneas, destacando el Encuentro del Viernes Santo y la procesión del Resucitado.',
+          simbologia: 'Recogimiento patrimonial en un escenario único iluminado por velas junto a las murallas medievales.'
+        },
+        fr: {
+          nombre: 'Semana Santa en Orce',
+          fecha: 'Mars / Avril',
+          resumen: 'Processions solennelles dans les ruelles blanchies à la chaux au pied de l’Alcazaba.',
+          historia: 'Les confréries locales parcourent le centre historique au son des fanfares, avec en point d’orgue la rencontre du Vendredi saint.',
+          simbologia: 'Ferveur patrimoniale à la lueur des cierges le long des remparts médiévaux.'
+        },
+        en: {
+          nombre: 'Semana Santa en Orce',
+          fecha: 'March / April',
+          resumen: 'Solemn Holy Week processions winding through whitewashed streets beneath the Alcazaba.',
+          historia: 'Local brotherhoods carry historic floats through the old quarter, highlighted by the Good Friday Encounter.',
+          simbologia: 'Candlelit heritage atmosphere beside the medieval fortress walls.'
+        }
+      },
+      {
+        id: 'mercado-medieval',
+        foto: 'fotos/mercado-medieval.jpg',
+        es: {
+          nombre: 'Mercado Medieval y Jornadas Históricas',
+          fecha: 'Verano (Julio / Agosto)',
+          resumen: 'La Plaza Nueva y la Alcazaba regresan al siglo XV con artesanía, cetrería, música andalusí y recreaciones.',
+          historia: 'Durante un fin de semana de verano, Orce recrea su pasado de frontera nazarí-castellana con puestos de artesanos, pasacalles teatrales, talleres antiguos y visitas nocturnas a la Alcazaba.',
+          simbologia: 'Puesta en valor viva de la convivencia cultural e histórica de la frontera medieval.'
+        },
+        fr: {
+          nombre: 'Mercado Medieval y Jornadas Históricas',
+          fecha: 'Été (Juillet / Août)',
+          resumen: 'La Plaza Nueva et l’Alcazaba replongent au XVe siècle avec artisans, fauconnerie et musique.',
+          historia: 'Le temps d’un week-end d’été, Orce fait revivre son passé de frontière médiévale avec des spectacles et des visites nocturnes.',
+          simbologia: 'Mise en valeur vivante du patrimoine historique de la frontière nasride.'
+        },
+        en: {
+          nombre: 'Mercado Medieval y Jornadas Históricas',
+          fecha: 'Summer (July / August)',
+          resumen: 'Plaza Nueva and the Alcazaba step back into the 15th century with crafts, falconry and music.',
+          historia: 'Over a summer weekend, Orce recreates its medieval frontier heritage with artisan stalls, street theatre and night tours of the fortress.',
+          simbologia: 'A lively celebration of Orce’s Nasrid and Castilian frontier history.'
+        }
+      },
+      {
+        id: 'fiestas-agosto',
+        foto: 'fotos/fiestas-agosto.jpg',
+        es: {
+          nombre: 'Fiestas de Verano y Virgenes de Agosto',
+          fecha: 'Mediados de agosto',
+          resumen: 'Reencuentro de vecinos y emigrantes con verbenas populares, actividades deportivas y convivencia en Fuencaliente.',
+          historia: 'En agosto Orce multiplica su población con el regreso de familias vinculadas al pueblo, llenando plazas y terrazas de conciertos, concursos gastronómicos y actos culturales.',
+          simbologia: 'Celebración del reencuentro familiar y la hospitalidad abierta a todos los visitantes.'
+        },
+        fr: {
+          nombre: 'Fiestas de Verano y Virgenes de Agosto',
+          fecha: 'Mi-août',
+          resumen: 'Retrouvailles estivales avec bals populaires, tournois sportifs et animations à Fuencaliente.',
+          historia: 'En août, Orce retrouve ses familles venues de loin et anime ses places de concerts et de fêtes populaires.',
+          simbologia: 'Fête des retrouvailles et de l’hospitalité ouverte à tous les visiteurs.'
+        },
+        en: {
+          nombre: 'Fiestas de Verano y Virgenes de Agosto',
+          fecha: 'Mid-August',
+          resumen: 'Summer homecoming festival with open-air dances, sports and gatherings around Fuencaliente.',
+          historia: 'In August, returning families fill Orce’s squares and terraces with live music, food contests and cultural events.',
+          simbologia: 'A joyful celebration of community reunion and warm local hospitality.'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // DATOS: DIRECTORIO PRÁCTICO DE ORCE
+    // =========================================================================
+    const DIRECTORIO_DATA = {
+      restaurantes: [
+        {
+          nombre: 'Restaurante Casa Marcos',
+          tel: '958746042',
+          telDisplay: '958 74 60 42',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Restaurante+Casa+Marcos+Orce+Granada',
+          es: 'Cocina tradicional del Altiplano, carnes a la brasa y platos caseros.',
+          fr: 'Cuisine traditionnelle de l’Altiplano, grillades et plats maison.',
+          en: 'Traditional Altiplano cuisine, grilled meats and homemade dishes.'
+        },
+        {
+          nombre: 'Mesón Restaurante La Plaza',
+          tel: '653921840',
+          telDisplay: '653 92 18 40',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Nueva+Orce+Granada',
+          es: 'Tapas variadas, raciones y menú diario junto a la Plaza Nueva.',
+          fr: 'Tapas variées, portions à partager et menu du jour près de la Plaza Nueva.',
+          en: 'Varied tapas, sharing plates and daily lunch menu next to Plaza Nueva.'
+        },
+        {
+          nombre: 'Bar Restaurante El Castillo',
+          tel: '619482710',
+          telDisplay: '619 48 27 10',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alcazaba+Orce+Granada',
+          es: 'Terraza con vistas al entorno monumental y especialidades locales.',
+          fr: 'Terrasse avec vue sur le quartier historique et spécialités locales.',
+          en: 'Terrace overlooking the historic quarter serving local specialities.'
+        }
+      ],
+      cafeterias: [
+        {
+          nombre: 'Cafetería Plaza Nueva',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Nueva+Orce+Granada',
+          es: 'Desayunos, churros, cafés y terraza en el corazón del pueblo.',
+          fr: 'Petits-déjeuners, churros, cafés et terrasse au cœur du village.',
+          en: 'Breakfasts, churros, coffee and terrace seating in the heart of town.'
+        },
+        {
+          nombre: 'Pub La Torre',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Orce+Granada',
+          es: 'Copas, refrescos y ambiente nocturno los fines de semana.',
+          fr: 'Verres, rafraîchissements et ambiance nocturne le week-end.',
+          en: 'Drinks, refreshments and weekend evening atmosphere.'
+        }
+      ],
+      comida: [
+        {
+          nombre: 'Panadería Artesana de Orce',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Orce+Granada',
+          es: 'Pan de leña, tortas de chicharrones, magdalenas y dulces típicos.',
+          fr: 'Pain au feu de bois, galettes traditionnelles et pâtisseries locales.',
+          en: 'Wood-fired bread, traditional pastries and local almond sweets.'
+        },
+        {
+          nombre: 'Carnicería y Embutidos Caseros',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Orce+Granada',
+          es: 'Cordero segureño, morcilla, chorizo y productos de matanza artesanal.',
+          fr: 'Agneau segureño, boudin, chorizo et charcuterie artisanale.',
+          en: 'Segureño lamb, blood sausage, chorizo and artisan cured meats.'
+        },
+        {
+          nombre: 'Ultramarinos y Alimentación Centro',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Orce+Granada',
+          es: 'Productos frescos, fruta, bebida y básicos para excursiones.',
+          fr: 'Produits frais, fruits, boissons et provisions de randonnée.',
+          en: 'Fresh produce, fruit, drinks and trail snacks.'
+        }
+      ],
+      servicios: [
+        {
+          nombre: 'Alojamientos Rurales y Casas Cueva de Orce',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Casas+Cueva+Orce+Granada',
+          es: 'Experiencias únicas en casas-cueva bioclimáticas y casas rurales con encanto.',
+          fr: 'Séjours uniques en maisons troglodytiques bioclimatiques et gîtes ruraux.',
+          en: 'Unique stays in bioclimatic cave houses and charming rural cottages.'
+        },
+        {
+          nombre: 'Farmacia de Orce',
+          tel: '958746018',
+          telDisplay: '958 74 60 18',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Farmacia+Orce+Granada',
+          es: 'Atención farmacéutica en el centro urbano.',
+          fr: 'Pharmacie située au centre du village.',
+          en: 'Pharmacy located in the town centre.'
+        },
+        {
+          nombre: 'Centro de Salud / Consultorio Médico',
+          tel: '958746112',
+          telDisplay: '958 74 61 12',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Consultorio+Medico+Orce+Granada',
+          es: 'Atención primaria (para urgencias graves marcar siempre 112).',
+          fr: 'Soins de santé primaires (pour les urgences graves, composer le 112).',
+          en: 'Primary healthcare clinic (for serious emergencies always dial 112).'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // EVENTOS DEL CALENDARIO (GOOGLE SHEETS + CACHÉ LOCAL OFFLINE)
+    // =========================================================================
+    let calendarEvents = [
+      {
+        fecha: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-15`,
+        categoria: 'Visita Guiada',
+        titulo: 'Visita guiada Alcazaba y Museo Primeros Pobladores',
+        titulo_fr: 'Visite guidée Alcazaba et Musée des Premiers Habitants',
+        titulo_en: 'Guided tour of the Alcazaba & First Settlers Museum',
+        hora: '11:00',
+        lugar: 'Oficina de Turismo · Palacio de los Segura',
+        descripcion: 'Recorrido interpretativo por la fortaleza nazarí y las salas del Pleistoceno.',
+        descripcion_fr: 'Parcours commenté dans la forteresse nasride et les salles du Pléistocène.',
+        descripcion_en: 'Guided walk through the Nasrid fortress and Pleistocene exhibition halls.',
+        cartel: ''
+      }
+    ];
+
+    function loadCachedEvents() {
+      try {
+        const raw = localStorage.getItem(EVENTS_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            calendarEvents = parsed;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizeDriveImageUrl(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      }
+      return trimmed;
+    }
+
+    async function loadEventsFromGoogleSheets() {
+      if (!GOOGLE_SHEETS_CSV_URL || !navigator.onLine) return;
+      try {
+        const res = await fetch(GOOGLE_SHEETS_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) return;
+
+        const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+        const idx = (name) => headers.findIndex(h => h.includes(name));
+
+        const iFecha = idx('fecha');
+        const iCat = idx('cat');
+        const iTit = idx('titulo');
+        const iTitFr = idx('titulo_fr');
+        const iTitEn = idx('titulo_en');
+        const iHora = idx('hora');
+        const iLugar = idx('lugar');
+        const iDesc = idx('desc');
+        const iDescFr = idx('desc_fr');
+        const iDescEn = idx('desc_en');
+        const iCartel = idx('cartel');
+
+        const parsedEvents = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          const fechaRaw = iFecha >= 0 ? cols[iFecha] : '';
+          const tituloRaw = iTit >= 0 ? cols[iTit] : '';
+          if (!fechaRaw || !tituloRaw) continue;
+
+          parsedEvents.push({
+            fecha: fechaRaw.trim(),
+            categoria: (iCat >= 0 && cols[iCat]) ? cols[iCat] : 'Evento',
+            titulo: tituloRaw,
+            titulo_fr: iTitFr >= 0 ? cols[iTitFr] : '',
+            titulo_en: iTitEn >= 0 ? cols[iTitEn] : '',
+            hora: iHora >= 0 ? cols[iHora] : '',
+            lugar: (iLugar >= 0 && cols[iLugar]) ? cols[iLugar] : 'Orce',
+            descripcion: iDesc >= 0 ? cols[iDesc] : '',
+            descripcion_fr: iDescFr >= 0 ? cols[iDescFr] : '',
+            descripcion_en: iDescEn >= 0 ? cols[iDescEn] : '',
+            cartel: iCartel >= 0 ? normalizeDriveImageUrl(cols[iCartel]) : ''
+          });
+        }
+
+        if (parsedEvents.length > 0) {
+          calendarEvents = parsedEvents;
+          isLiveSheet = true;
+          try {
+            localStorage.setItem(EVENTS_CACHE_KEY, JSON.stringify(parsedEvents));
+          } catch (e) {}
+          renderUpcomingBanner();
+          if (currentTab === 'actividades') renderActividades();
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN, IDIOMA Y BANNER DE PRÓXIMOS EVENTOS
+    // =========================================================================
+    function setLanguage(lang) {
+      if (!UI_TEXTS[lang]) return;
+      currentLang = lang;
+      ['es', 'fr', 'en'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (!btn) return;
+        btn.className = code === lang
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-terracota shadow-xs'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-stone-800 transition-all';
+      });
+
+      const t = UI_TEXTS[currentLang];
+      document.getElementById('nav-label-monumentos').textContent = t.navMonumentos;
+      document.getElementById('nav-label-actividades').textContent = t.navActividades;
+      document.getElementById('nav-label-fiestas').textContent = t.navFiestas;
+      document.getElementById('nav-label-guia').textContent = t.navGuia;
+
+      renderPwaBanner();
+      renderUpcomingBanner();
+      renderCurrentTab();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['monumentos', 'actividades', 'fiestas', 'guia'].forEach(id => {
+        const btn = document.getElementById(`nav-${id}`);
+        if (!btn) return;
+        btn.className = id === tab
+          ? 'flex flex-col items-center justify-center gap-1 px-1 text-terracota font-bold transition-colors active:scale-95'
+          : 'flex flex-col items-center justify-center gap-1 px-1 text-stone-600 hover:text-pizarra transition-colors active:scale-95';
+      });
+
+      const scroller = document.getElementById('main-scroll');
+      if (scroller) scroller.scrollTo({ top: 0, behavior: 'instant' });
+      renderCurrentTab();
+    }
+
+    function setMonumentoFilter(filter) {
+      currentMonumentoFilter = filter;
+      renderMonumentos();
+    }
+
+    function setGuiaFilter(filter) {
+      currentGuiaFilter = filter;
+      renderGuia();
+    }
+
+    function renderCurrentTab() {
+      if (currentTab === 'monumentos') renderMonumentos();
+      else if (currentTab === 'actividades') renderActividades();
+      else if (currentTab === 'fiestas') renderFiestas();
+      else if (currentTab === 'guia') renderGuia();
+    }
+
+    function renderUpcomingBanner() {
+      const container = document.getElementById('upcoming-banner');
+      if (!container) return;
+
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const sorted = [...calendarEvents]
+        .filter(ev => ev.fecha >= todayStr)
+        .sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+      if (sorted.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      const nextEv = sorted[0];
+      const t = UI_TEXTS[currentLang];
+      const isToday = nextEv.fecha === todayStr;
+      const evTitle = (currentLang === 'fr' && nextEv.titulo_fr)
+        ? nextEv.titulo_fr
+        : ((currentLang === 'en' && nextEv.titulo_en) ? nextEv.titulo_en : nextEv.titulo);
+
+      container.innerHTML = `
+        <div onclick="jumpToCalendarEvent('${nextEv.fecha}')" class="bg-white border border-ocre/40 rounded-2xl p-3 sm:p-3.5 shadow-xs flex items-center justify-between gap-3 cursor-pointer hover:border-terracota/50 transition">
+          <div class="min-w-0 flex-1">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isToday ? 'bg-terracota text-white' : 'bg-ocre/20 text-amber-900'}">
+              ${isToday ? t.upcomingToday : `${t.upcomingNext} · ${nextEv.fecha}`}
+            </span>
+            <p class="font-serif font-bold text-sm text-pizarra truncate mt-1">${evTitle}</p>
+          </div>
+          <span class="shrink-0 text-xs font-bold text-terracota bg-terracota/10 px-2.5 py-1.5 rounded-xl whitespace-nowrap">
+            ${t.upcomingBtn} →
+          </span>
+        </div>
+      `;
+      container.classList.remove('hidden');
+    }
+
+    function jumpToCalendarEvent(dateStr) {
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        calYear = parseInt(parts[0], 10);
+        calMonth = parseInt(parts[1], 10) - 1;
+        selectedCalDate = dateStr;
+      }
+      switchTab('actividades');
+    }
+
+    function closeDetailModal(event) {
+      if (event && event.target && event.target.id !== 'detail-modal') return;
+      const modal = document.getElementById('detail-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 1: MONUMENTOS Y PREHISTORIA
+    // -------------------------------------------------------------------------
+    function renderMonumentos() {
+      const t = UI_TEXTS[currentLang];
+      const main = document.getElementById('tab-content');
+
+      const filtered = MONUMENTOS_DATA.filter(m =>
+        currentMonumentoFilter === 'todos' ? true : m.categoria === currentMonumentoFilter
+      );
+
+      const cardsHtml = filtered.map(item => {
+        const loc = item[currentLang] || item.es;
+        const badgeClass = item.categoria === 'prehistoria'
+          ? 'bg-amber-900/90 text-amber-50'
+          : 'bg-white/95 text-terracota';
+        const badgeLabel = item.categoria === 'prehistoria' ? t.filterPre : t.filterMon;
+
+        return `
+          <article class="bg-white rounded-3xl overflow-hidden shadow-xs border border-stone-200/80 flex flex-col">
+            <div onclick="openMonumentoModal('${item.id}')" class="relative h-48 sm:h-52 w-full bg-stone-200 cursor-pointer">
+              <img src="${item.foto}" alt="${loc.nombre}" onerror="handleImgError(this, '${loc.nombre.replace(/'/g, '')}')" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+              <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs ${badgeClass}">
+                ${badgeLabel}
+              </span>
+              <div class="absolute bottom-3 left-4 right-4 text-white hero-text-shadow">
+                <p class="text-[11px] font-medium text-stone-100">${loc.epoca}</p>
+                <h3 class="font-serif font-bold text-lg leading-tight mt-0.5">${loc.nombre}</h3>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${loc.resumen}</p>
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button onclick="openMonumentoModal('${item.id}')" class="py-2.5 px-3 rounded-2xl bg-piedra hover:bg-stone-200/70 border border-stone-200 text-pizarra font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                  📖 ${t.readMore}
+                </button>
+                <button onclick="openEmbeddedRouteMap('${item.id}')" class="py-2.5 px-3 rounded-2xl bg-olivo hover:bg-olivo/90 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                  🧭 ${t.howToGet}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      main.innerHTML = `
+        <section class="space-y-1">
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-pizarra">${t.monTitle}</h2>
+          <p class="text-xs text-stone-500">${t.monSubtitle}</p>
+        </section>
+
+        <!-- Filtros rápidos -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="setMonumentoFilter('todos')" class="px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition ${currentMonumentoFilter === 'todos' ? 'bg-terracota text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200'}">
+            ${t.filterAll} (${MONUMENTOS_DATA.length})
+          </button>
+          <button onclick="setMonumentoFilter('monumentos')" class="px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition ${currentMonumentoFilter === 'monumentos' ? 'bg-terracota text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200'}">
+            ${t.filterMon}
+          </button>
+          <button onclick="setMonumentoFilter('prehistoria')" class="px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition ${currentMonumentoFilter === 'prehistoria' ? 'bg-terracota text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200'}">
+            ${t.filterPre}
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    function openMonumentoModal(id) {
+      const item = MONUMENTOS_DATA.find(m => m.id === id);
+      if (!item) return;
+      const loc = item[currentLang] || item.es;
+      const t = UI_TEXTS[currentLang];
+
+      const modal = document.getElementById('detail-modal');
+      const card = document.getElementById('detail-modal-card');
+
+      card.innerHTML = `
+        <div class="relative h-52 sm:h-60 w-full bg-stone-200 shrink-0">
+          <img src="${item.foto}" alt="${loc.nombre}" onerror="handleImgError(this, '${loc.nombre.replace(/'/g, '')}')" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+          <button onclick="closeDetailModal()" aria-label="Cerrar" class="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white rounded-full p-2.5 backdrop-blur-xs transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <div class="absolute bottom-3 left-4 right-4 text-white hero-text-shadow">
+            <p class="text-[11px] font-medium text-stone-200">${loc.epoca}</p>
+            <h3 class="font-serif font-bold text-lg sm:text-xl leading-tight mt-0.5">${loc.nombre}</h3>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-stone-700 leading-relaxed safe-bottom">
+          <p class="text-[13px] sm:text-sm">${loc.historia}</p>
+
+          <div class="bg-piedra border border-terracota/25 rounded-2xl p-3.5 space-y-1">
+            <p class="text-xs font-bold uppercase tracking-wider text-terracota">💡 ${t.curiosityLabel}</p>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${loc.curiosidad}</p>
+          </div>
+
+          <button onclick="closeDetailModal(); openEmbeddedRouteMap('${item.id}')" class="w-full py-3 px-4 rounded-2xl bg-olivo hover:bg-olivo/90 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition">
+            🧭 ${t.howToGet}
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // -------------------------------------------------------------------------
+    // MAPA INTERACTIVO INTEGRADO DENTRO DE ORCE PARA MONUMENTOS (ESTILO IGN)
+    // -------------------------------------------------------------------------
+    let routeMapInstance = null;
+    let routeUserMarker = null;
+    let routeDestMarker = null;
+    let routePolyline = null;
+    let routeStreetLayer = null;
+    let routeSatelliteLayer = null;
+    let routeMapStyle = 'street';
+    let routeGpsWatchId = null;
+    let activeRouteMonumento = null;
+    let activeRouteMode = 'foot';
+    let lastKnownUserCoords = null;
+    let isUsingFallbackOrigin = false;
+    const MAP_TILES_CACHE = 'orce-map-tiles-v1';
+
+    function createCachedTileLayer(urlTemplate, options) {
+      const CachedLayer = L.TileLayer.extend({
+        createTile: function(coords, done) {
+          const tile = document.createElement('img');
+          tile.alt = '';
+          tile.setAttribute('role', 'presentation');
+          const tileUrl = this.getTileUrl(coords);
+
+          const loadFromNetworkAndCache = () => {
+            fetch(tileUrl, { mode: 'cors' })
+              .then(res => {
+                if (!res || !res.ok) throw new Error('Tile fetch failed');
+                const clone = res.clone();
+                if ('caches' in window) {
+                  caches.open(MAP_TILES_CACHE).then(cache => cache.put(tileUrl, clone)).catch(() => {});
+                }
+                return res.blob();
+              })
+              .then(blob => {
+                const objUrl = URL.createObjectURL(blob);
+                tile.onload = () => {
+                  URL.revokeObjectURL(objUrl);
+                  done(null, tile);
+                };
+                tile.onerror = () => done(null, tile);
+                tile.src = objUrl;
+              })
+              .catch(() => {
+                updateSignalBanner();
+                done(null, tile);
+              });
+          };
+
+          if ('caches' in window) {
+            caches.open(MAP_TILES_CACHE)
+              .then(cache => cache.match(tileUrl))
+              .then(cachedRes => {
+                if (cachedRes) {
+                  return cachedRes.blob().then(blob => {
+                    const objUrl = URL.createObjectURL(blob);
+                    tile.onload = () => {
+                      URL.revokeObjectURL(objUrl);
+                      done(null, tile);
+                    };
+                    tile.src = objUrl;
+                    if (navigator.onLine) {
+                      fetch(tileUrl, { mode: 'cors' })
+                        .then(netRes => {
+                          if (netRes && netRes.ok) cache.put(tileUrl, netRes);
+                        })
+                        .catch(() => {});
+                    }
+                  });
+                }
+                loadFromNetworkAndCache();
+              })
+              .catch(() => loadFromNetworkAndCache());
+          } else {
+            tile.onload = () => done(null, tile);
+            tile.onerror = () => {
+              updateSignalBanner();
+              done(null, tile);
+            };
+            tile.src = tileUrl;
+          }
+
+          return tile;
+        }
+      });
+
+      return new CachedLayer(urlTemplate, options);
+    }
+
+    function updateSignalBanner() {
+      const badge = document.getElementById('route-signal-badge');
+      if (!badge) return;
+      const span = badge.querySelector('span');
+      if (!navigator.onLine) {
+        if (span) span.textContent = '🛰️ GPS activo · Sin conexión (mapa en caché)';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function initMapLayers(map) {
+      routeStreetLayer = createCachedTileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      });
+
+      routeSatelliteLayer = createCachedTileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: '&copy; Esri'
+      });
+
+      if (routeMapStyle === 'satellite') {
+        routeSatelliteLayer.addTo(map);
+      } else {
+        routeStreetLayer.addTo(map);
+      }
+    }
+
+    function preCacheOrceMapTiles() {
+      if (!('caches' in window) || !navigator.onLine) return;
+      const lat = ORCE_CENTER_COORDS[0];
+      const lon = ORCE_CENTER_COORDS[1];
+      const zooms = [14, 15, 16];
+      const urls = [];
+
+      zooms.forEach(z => {
+        const n = Math.pow(2, z);
+        const xCenter = Math.floor(((lon + 180) / 360) * n);
+        const latRad = (lat * Math.PI) / 180;
+        const yCenter = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
+        const radius = z === 16 ? 2 : 1;
+        for (let dx = -radius; dx <= radius; dx++) {
+          for (let dy = -radius; dy <= radius; dy++) {
+            urls.push(`https://tile.openstreetmap.org/${z}/${xCenter + dx}/${yCenter + dy}.png`);
+          }
+        }
+      });
+
+      caches.open(MAP_TILES_CACHE).then(cache => {
+        urls.forEach(u => {
+          cache.match(u).then(existing => {
+            if (!existing) {
+              fetch(u, { mode: 'cors' })
+                .then(res => {
+                  if (res && res.ok) cache.put(u, res);
+                })
+                .catch(() => {});
+            }
+          }).catch(() => {});
+        });
+      }).catch(() => {});
+    }
+
+    function toggleRouteMapStyle() {
+      const styleBtn = document.getElementById('route-style-btn');
+      if (!routeMapInstance || !routeStreetLayer || !routeSatelliteLayer) return;
+
+      if (routeMapStyle === 'street') {
+        routeMapStyle = 'satellite';
+        routeMapInstance.removeLayer(routeStreetLayer);
+        routeSatelliteLayer.addTo(routeMapInstance);
+        if (styleBtn) styleBtn.textContent = '🗺️ Mapa';
+      } else {
+        routeMapStyle = 'street';
+        routeMapInstance.removeLayer(routeSatelliteLayer);
+        routeStreetLayer.addTo(routeMapInstance);
+        if (styleBtn) styleBtn.textContent = '🛰️ Satélite';
+      }
+    }
+
+    function setRouteMode(mode) {
+      activeRouteMode = mode;
+      updateRouteModeButtons();
+      if (activeRouteMonumento) {
+        const origin = lastKnownUserCoords || ORCE_CENTER_COORDS;
+        computeAndDrawRoute(origin, activeRouteMonumento.coords, !lastKnownUserCoords);
+      }
+    }
+
+    function recenterEmbeddedRoute() {
+      if (!routeMapInstance || !activeRouteMonumento) return;
+      const pts = [activeRouteMonumento.coords];
+      if (lastKnownUserCoords) pts.push(lastKnownUserCoords);
+      else pts.push(ORCE_CENTER_COORDS);
+      const bounds = L.latLngBounds(pts);
+      routeMapInstance.fitBounds(bounds, { padding: [42, 42], maxZoom: 17 });
+    }
+
+    function updateRouteModeButtons() {
+      const t = UI_TEXTS[currentLang];
+      const footBtn = document.getElementById('route-mode-foot');
+      const carBtn = document.getElementById('route-mode-car');
+      if (footBtn) {
+        footBtn.textContent = `🚶 ${t.routeWalk}`;
+        footBtn.className = activeRouteMode === 'foot'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-olivo text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-pizarra transition';
+      }
+      if (carBtn) {
+        carBtn.textContent = `🚗 ${t.routeDrive}`;
+        carBtn.className = activeRouteMode === 'car'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-olivo text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-pizarra transition';
+      }
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistanceLabel(meters) {
+      if (meters < 1000) return `${Math.round(meters)} m`;
+      return `${(meters / 1000).toFixed(2).replace('.', ',')} km`;
+    }
+
+    function formatDurationLabel(seconds) {
+      const mins = Math.max(1, Math.round(seconds / 60));
+      if (mins < 60) return `${mins} min`;
+      const h = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return rem > 0 ? `${h} h ${rem} min` : `${h} h`;
+    }
+
+    async function computeAndDrawRoute(originCoords, destCoords, isFallback) {
+      const t = UI_TEXTS[currentLang];
+      const footer = document.getElementById('route-map-footer');
+      if (!routeMapInstance || !footer) return;
+
+      if (routeUserMarker) {
+        routeUserMarker.setLatLng(originCoords);
+      } else {
+        const userIcon = L.divIcon({
+          className: '',
+          html: '<div class="user-pulse-dot"></div>',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        routeUserMarker = L.marker(originCoords, { icon: userIcon }).addTo(routeMapInstance);
+      }
+
+      const profile = activeRouteMode === 'car' ? 'driving' : 'foot';
+      let routeLatLngs = [originCoords, destCoords];
+      let distanceMeters = haversineMeters(originCoords[0], originCoords[1], destCoords[0], destCoords[1]);
+      let durationSeconds = distanceMeters / (activeRouteMode === 'car' ? 11.1 : 1.25);
+      let usedOnlineRouting = false;
+
+      if (navigator.onLine) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 3500);
+          const url = `https://router.project-osrm.org/route/v1/${profile}/${originCoords[1]},${originCoords[0]};${destCoords[1]},${destCoords[0]}?overview=full&geometries=geojson`;
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.routes && data.routes[0]) {
+              const r = data.routes[0];
+              routeLatLngs = r.geometry.coordinates.map(c => [c[1], c[0]]);
+              distanceMeters = r.distance;
+              durationSeconds = r.duration;
+              usedOnlineRouting = true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (routePolyline) {
+        routeMapInstance.removeLayer(routePolyline);
+      }
+      routePolyline = L.polyline(routeLatLngs, {
+        color: '#B85D3B',
+        weight: 5,
+        opacity: 0.92,
+        lineJoin: 'round',
+        dashArray: (isFallback || !usedOnlineRouting) ? '8, 8' : null
+      }).addTo(routeMapInstance);
+
+      const bounds = routePolyline.getBounds();
+      routeMapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
+
+      let statusMsg = t.routeReady;
+      let statusBadgeClass = 'bg-emerald-50 text-emerald-900 border-emerald-200';
+      let statusIcon = '✅';
+
+      if (isFallback) {
+        statusMsg = t.routeFallbackPlaza;
+        statusBadgeClass = 'bg-amber-50 text-amber-900 border-amber-200';
+        statusIcon = '📍';
+      } else if (!usedOnlineRouting) {
+        statusMsg = t.routeGpsOffline;
+        statusBadgeClass = 'bg-cyan-50 text-cyan-900 border-cyan-200';
+        statusIcon = '🛰️';
+      }
+
+      footer.innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-piedra border border-stone-200/80 rounded-2xl p-2.5 text-center">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${t.routeDistance}</p>
+            <p class="text-base font-bold text-pizarra mt-0.5">${formatDistanceLabel(distanceMeters)}</p>
+          </div>
+          <div class="bg-piedra border border-stone-200/80 rounded-2xl p-2.5 text-center">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${t.routeDuration}</p>
+            <p class="text-base font-bold text-terracota mt-0.5">${formatDurationLabel(durationSeconds)}</p>
+          </div>
+        </div>
+        <div class="text-xs px-3 py-2 rounded-xl border ${statusBadgeClass} leading-snug">
+          ${statusIcon} ${statusMsg}
+        </div>
+        <a href="${activeRouteMonumento.mapsUrl}" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+          ↗ ${t.routeExternalMaps}
+        </a>
+      `;
+    }
+
+    function openEmbeddedRouteMap(monumentoId) {
+      const item = MONUMENTOS_DATA.find(m => m.id === monumentoId);
+      if (!item || !item.coords) return;
+
+      activeRouteMonumento = item;
+      const loc = item[currentLang] || item.es;
+      const t = UI_TEXTS[currentLang];
+
+      const distFromTown = haversineMeters(ORCE_CENTER_COORDS[0], ORCE_CENTER_COORDS[1], item.coords[0], item.coords[1]);
+      activeRouteMode = distFromTown > 3200 ? 'car' : 'foot';
+
+      document.getElementById('route-map-kicker').textContent = t.routeKicker;
+      document.getElementById('route-map-title').textContent = loc.nombre;
+      updateRouteModeButtons();
+      updateSignalBanner();
+
+      const footer = document.getElementById('route-map-footer');
+      footer.innerHTML = `
+        <div class="py-3 text-center text-xs text-stone-500 animate-pulse">
+          📡 ${t.routeLocating}
+        </div>
+      `;
+
+      const modal = document.getElementById('route-map-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (typeof L === 'undefined') {
+            footer.innerHTML = `
+              <a href="${item.mapsUrl}" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-xl bg-olivo text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                ↗ ${t.routeExternalMaps}
+              </a>
+            `;
+            return;
+          }
+
+          if (!routeMapInstance) {
+            const container = document.getElementById('embedded-route-map');
+            if (container) container.innerHTML = '';
+            routeMapInstance = L.map('embedded-route-map', { zoomControl: true }).setView(item.coords, 16);
+            initMapLayers(routeMapInstance);
+          }
+
+          routeMapInstance.invalidateSize(true);
+          setTimeout(() => {
+            if (routeMapInstance) routeMapInstance.invalidateSize(true);
+          }, 220);
+
+          if (routeDestMarker) routeMapInstance.removeLayer(routeDestMarker);
+          const destIcon = L.divIcon({
+            className: '',
+            html: '<div class="dest-pin-badge">🏛️</div>',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+          });
+          routeDestMarker = L.marker(item.coords, { icon: destIcon })
+            .addTo(routeMapInstance)
+            .bindPopup(`<strong>${loc.nombre}</strong>`)
+            .openPopup();
+
+          if (lastKnownUserCoords) {
+            computeAndDrawRoute(lastKnownUserCoords, item.coords, false);
+          }
+
+          if ('geolocation' in navigator) {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                lastKnownUserCoords = [pos.coords.latitude, pos.coords.longitude];
+                isUsingFallbackOrigin = false;
+                computeAndDrawRoute(lastKnownUserCoords, item.coords, false);
+              },
+              () => {
+                if (!lastKnownUserCoords) {
+                  isUsingFallbackOrigin = true;
+                  computeAndDrawRoute(ORCE_CENTER_COORDS, item.coords, true);
+                }
+              },
+              { enableHighAccuracy: true, timeout: 7000, maximumAge: 15000 }
+            );
+
+            if (routeGpsWatchId !== null) {
+              navigator.geolocation.clearWatch(routeGpsWatchId);
+            }
+            routeGpsWatchId = navigator.geolocation.watchPosition(
+              (pos) => {
+                lastKnownUserCoords = [pos.coords.latitude, pos.coords.longitude];
+                if (routeUserMarker) {
+                  routeUserMarker.setLatLng(lastKnownUserCoords);
+                }
+                if (isUsingFallbackOrigin && activeRouteMonumento) {
+                  isUsingFallbackOrigin = false;
+                  computeAndDrawRoute(lastKnownUserCoords, activeRouteMonumento.coords, false);
+                }
+              },
+              () => {},
+              { enableHighAccuracy: true, maximumAge: 10000 }
+            );
+          } else {
+            isUsingFallbackOrigin = true;
+            computeAndDrawRoute(ORCE_CENTER_COORDS, item.coords, true);
+          }
+        }, 120);
+      });
+    }
+
+    window.addEventListener('online', updateSignalBanner);
+    window.addEventListener('offline', updateSignalBanner);
+
+    function closeRouteMapModal(event) {
+      if (event && event.target && event.target.id !== 'route-map-modal') return;
+      if (routeGpsWatchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(routeGpsWatchId);
+        routeGpsWatchId = null;
+      }
+      const modal = document.getElementById('route-map-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 2: ACTIVIDADES (CALENDARIO, FUENCALIENTE, RAPAMONTERAS Y RUTAS)
+    // -------------------------------------------------------------------------
+    function changeCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      renderActividades();
+    }
+
+    function selectCalendarDay(dateStr) {
+      selectedCalDate = dateStr;
+      renderActividades();
+    }
+
+    function openPosterLightbox(url) {
+      if (!url) return;
+      const lb = document.getElementById('poster-lightbox');
+      const img = document.getElementById('poster-lightbox-img');
+      img.src = url;
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closePosterLightbox() {
+      const lb = document.getElementById('poster-lightbox');
+      const img = document.getElementById('poster-lightbox-img');
+      img.src = '';
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    function buildCalendarHtml() {
+      const t = UI_TEXTS[currentLang];
+      const localeMap = { es: 'es-ES', fr: 'fr-FR', en: 'en-US' };
+      const monthName = new Date(calYear, calMonth, 1).toLocaleDateString(localeMap[currentLang], { month: 'short', year: 'numeric' });
+      const weekDays = currentLang === 'fr'
+        ? ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+        : (currentLang === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'X', 'J', 'V', 'S', 'D']);
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const startOffset = (firstDay + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      const eventsByDate = {};
+      calendarEvents.forEach(ev => {
+        if (!eventsByDate[ev.fecha]) eventsByDate[ev.fecha] = [];
+        eventsByDate[ev.fecha].push(ev);
+      });
+
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      let cellsHtml = '';
+      for (let i = 0; i < startOffset; i++) {
+        cellsHtml += `<div class="h-10"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasEvent = Boolean(eventsByDate[dateStr]);
+        const isSelected = selectedCalDate === dateStr;
+        const isToday = dateStr === todayStr;
+
+        let btnClass = 'h-10 w-full max-w-[40px] mx-auto rounded-xl text-xs font-semibold flex flex-col items-center justify-center relative transition-all ';
+        if (isSelected) {
+          btnClass += 'bg-pizarra text-white shadow-xs scale-105';
+        } else if (hasEvent) {
+          btnClass += 'bg-terracota/15 text-terracota font-bold border border-terracota/40 hover:bg-terracota/25';
+        } else if (isToday) {
+          btnClass += 'border border-stone-400 text-pizarra';
+        } else {
+          btnClass += 'text-stone-700 hover:bg-stone-100';
+        }
+
+        cellsHtml += `
+          <button onclick="selectCalendarDay('${dateStr}')" class="${btnClass}">
+            <span>${d}</span>
+            ${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-terracota'} absolute bottom-1"></span>` : ''}
+          </button>
+        `;
+      }
+
+      let dayDetailsHtml = `<p class="text-xs text-stone-500 text-center py-2">${t.calSelectHint}</p>`;
+      if (selectedCalDate) {
+        const dayEvents = eventsByDate[selectedCalDate] || [];
+        if (dayEvents.length === 0) {
+          dayDetailsHtml = `<p class="text-xs text-stone-500 text-center py-2">${t.calNoEventsDay}</p>`;
+        } else {
+          dayDetailsHtml = dayEvents.map(ev => {
+            const evTitle = (currentLang === 'fr' && ev.titulo_fr)
+              ? ev.titulo_fr
+              : ((currentLang === 'en' && ev.titulo_en) ? ev.titulo_en : ev.titulo);
+            const evDesc = (currentLang === 'fr' && ev.descripcion_fr)
+              ? ev.descripcion_fr
+              : ((currentLang === 'en' && ev.descripcion_en) ? ev.descripcion_en : ev.descripcion);
+
+            return `
+              <div class="bg-piedra border border-stone-200/90 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-terracota/15 text-terracota">${ev.categoria}</span>
+                    <h4 class="font-serif font-bold text-base text-pizarra mt-1 leading-snug">${evTitle}</h4>
+                  </div>
+                  ${ev.hora ? `<span class="text-xs font-bold text-stone-700 bg-white px-2.5 py-1 rounded-xl border border-stone-200 shrink-0">🕒 ${ev.hora}</span>` : ''}
+                </div>
+                <p class="text-xs text-stone-600 flex items-start gap-1">
+                  <span class="shrink-0">📍</span> <span>${ev.lugar}</span>
+                </p>
+                ${evDesc ? `<p class="text-xs text-stone-700 leading-relaxed">${evDesc}</p>` : ''}
+                ${ev.cartel ? `
+                  <div class="pt-1">
+                    <div onclick="openPosterLightbox('${ev.cartel}')" class="relative rounded-xl overflow-hidden border border-stone-200 bg-stone-100 cursor-pointer">
+                      <img src="${ev.cartel}" alt="${evTitle}" referrerpolicy="no-referrer" onerror="handlePosterError(this, '${ev.cartel}')" class="w-full max-h-60 object-contain mx-auto" />
+                      <div class="bg-pizarra/85 text-white text-[11px] font-semibold py-2 px-3 text-center">
+                        🔍 ${t.calViewPoster}
+                      </div>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      return `
+        <section class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-xs border border-stone-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h3 class="font-serif font-bold text-base sm:text-lg text-pizarra truncate">${t.calTitle}</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isLiveSheet ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'}">
+                ${isLiveSheet ? `● ${t.calLive}` : t.calLocal}
+              </span>
+            </div>
+            <div class="flex items-center gap-0.5 shrink-0 bg-stone-100 rounded-xl p-0.5">
+              <button onclick="changeCalendarMonth(-1)" aria-label="Mes anterior" class="p-1.5 rounded-lg hover:bg-white text-stone-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              </button>
+              <span class="text-xs font-bold capitalize px-1.5 text-center text-pizarra whitespace-nowrap">${monthName}</span>
+              <button onclick="changeCalendarMonth(1)" aria-label="Mes siguiente" class="p-1.5 rounded-lg hover:bg-white text-stone-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-stone-400">
+            ${weekDays.map(w => `<div>${w}</div>`).join('')}
+          </div>
+
+          <div class="grid grid-cols-7 gap-1">
+            ${cellsHtml}
+          </div>
+
+          <div class="pt-2 border-t border-stone-100 space-y-2.5">
+            ${dayDetailsHtml}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderActividades() {
+      const t = UI_TEXTS[currentLang];
+      const main = document.getElementById('tab-content');
+      const fuen = FUENCALIENTE_DATA[currentLang] || FUENCALIENTE_DATA.es;
+      const rapa = RAPAMONTERAS_DATA[currentLang] || RAPAMONTERAS_DATA.es;
+
+      const rutasHtml = RUTAS_DATA.map(ruta => {
+        const loc = ruta[currentLang] || ruta.es;
+        return `
+          <article class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-olivo/15 text-olivo">${loc.tipo}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">${loc.dificultad}</span>
+              </div>
+              <h4 class="font-serif font-bold text-base text-pizarra leading-snug">${loc.nombre}</h4>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 bg-piedra rounded-2xl p-2.5 text-center border border-stone-200/60">
+              <div class="px-1">
+                <p class="text-[10px] uppercase text-stone-400 font-semibold">${t.statDist}</p>
+                <p class="text-xs font-bold text-pizarra mt-0.5">${ruta.distancia}</p>
+              </div>
+              <div class="border-x border-stone-200 px-1">
+                <p class="text-[10px] uppercase text-stone-400 font-semibold">${t.statElev}</p>
+                <p class="text-xs font-bold text-pizarra mt-0.5">${ruta.desnivelPos}</p>
+              </div>
+              <div class="px-1">
+                <p class="text-[10px] uppercase text-stone-400 font-semibold">${t.statTime}</p>
+                <p class="text-xs font-bold text-pizarra mt-0.5">${loc.tiempo}</p>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${loc.descripcion}</p>
+
+            <div class="bg-piedra border border-terracota/25 rounded-2xl p-3 text-xs text-stone-700 leading-relaxed">
+              ⚠️ ${loc.aviso}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <a href="${ruta.wikilocUrl}" target="_blank" rel="noopener" class="py-3 px-3 rounded-2xl bg-olivo hover:bg-olivo/90 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+                ${t.btnWikiloc}
+              </a>
+              <button onclick="downloadRoutePdf('${ruta.id}')" class="py-3 px-3 rounded-2xl bg-terracota hover:bg-terracota/90 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                ${t.btnPdf}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      main.innerHTML = `
+        <section class="space-y-1">
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-pizarra">${t.actTitle}</h2>
+          <p class="text-xs text-stone-500">${t.actSubtitle}</p>
+        </section>
+
+        ${buildCalendarHtml()}
+
+        <!-- FUENCALIENTE -->
+        <article class="bg-white rounded-3xl overflow-hidden shadow-xs border border-stone-200/80">
+          <div class="relative h-48 sm:h-52 w-full bg-cyan-50">
+            <img src="${FUENCALIENTE_DATA.foto}" alt="${fuen.titulo}" onerror="handleImgError(this, '${fuen.titulo.replace(/'/g, '')}', '#0E7490', '#4A5D4E')" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+            <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-cyan-900 shadow-xs">
+              ${fuen.badge}
+            </span>
+            <div class="absolute bottom-3 left-4 right-4 text-white hero-text-shadow">
+              <h3 class="font-serif font-bold text-lg sm:text-xl leading-tight">${fuen.titulo}</h3>
+              <p class="text-[11px] text-white mt-0.5">${fuen.subtitulo}</p>
+            </div>
+          </div>
+          <div class="p-4 space-y-3">
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${fuen.descripcion}</p>
+            <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-3 text-xs text-cyan-900 leading-relaxed">
+              🌿 ${fuen.servicios}
+            </div>
+            <div class="bg-red-50/90 border border-red-200/80 rounded-2xl p-3 text-xs text-red-900 leading-relaxed">
+              ⚠️ ${fuen.aviso}
+            </div>
+            <a href="${FUENCALIENTE_DATA.mapsUrl}" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-2xl bg-olivo hover:bg-olivo/90 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+              📍 ${t.btnMap}
+            </a>
+          </div>
+        </article>
+
+        <!-- MIRADOR CRUZ DE RAPAMONTERAS -->
+        <article class="bg-white rounded-3xl overflow-hidden shadow-xs border border-stone-200/80">
+          <div class="relative h-44 sm:h-48 w-full bg-stone-200">
+            <img src="${RAPAMONTERAS_DATA.foto}" alt="${rapa.titulo}" onerror="handleImgError(this, '${rapa.titulo.replace(/'/g, '')}', '#B45309', '#262926')" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+            <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-terracota shadow-xs">
+              ${rapa.badge}
+            </span>
+            <div class="absolute bottom-3 left-4 right-4 text-white hero-text-shadow">
+              <h3 class="font-serif font-bold text-base sm:text-lg leading-tight">${rapa.titulo}</h3>
+              <p class="text-[11px] text-white mt-0.5">${rapa.subtitulo}</p>
+            </div>
+          </div>
+          <div class="p-4 space-y-3">
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${rapa.descripcion}</p>
+            <a href="${RAPAMONTERAS_DATA.mapsUrl}" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-2xl bg-olivo hover:bg-olivo/90 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+              📍 ${t.btnMap}
+            </a>
+          </div>
+        </article>
+
+        <!-- RUTAS DE SENDERISMO -->
+        <section class="space-y-1 pt-1">
+          <h3 class="font-serif font-bold text-lg sm:text-xl text-pizarra">${t.routesTitle}</h3>
+          <p class="text-xs text-stone-500">${t.routesSubtitle}</p>
+        </section>
+
+        <div class="space-y-4">
+          ${rutasHtml}
+        </div>
+      `;
+    }
+
+    function downloadRoutePdf(rutaId) {
+      const ruta = RUTAS_DATA.find(r => r.id === rutaId);
+      if (!ruta) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('No se pudo cargar el generador PDF.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const es = ruta.es;
+      const pdf = ruta.pdfData;
+
+      doc.setFillColor(184, 93, 59);
+      doc.rect(0, 0, 210, 28, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(15);
+      doc.text('DESCUBRE ORCE · FICHA DE SENDERISMO', 14, 12);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(es.nombre, 14, 20);
+
+      doc.setTextColor(38, 41, 38);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text(`Distancia: ${ruta.distancia}   |   Tipo: ${es.tipo}   |   Dificultad: ${es.dificultad}   |   Tiempo: ${es.tiempo}`, 14, 37);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text(`Desnivel: ${ruta.desnivelPos} / ${ruta.desnivelNeg}   |   Altitud máx./mín.: ${ruta.altMax} / ${ruta.altMin}`, 14, 43);
+
+      const mapX = 14, mapY = 49, mapW = 182, mapH = 68;
+      doc.setFillColor(247, 245, 240);
+      doc.setDrawColor(214, 211, 209);
+      doc.roundedRect(mapX, mapY, mapW, mapH, 3, 3, 'FD');
+
+      doc.setDrawColor(184, 93, 59);
+      doc.setLineWidth(1.2);
+      const pts = pdf.mapPoints.map(p => ({
+        x: mapX + p.x * mapW,
+        y: mapY + p.y * mapH,
+        label: p.label
+      }));
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        doc.line(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+      }
+      if (pdf.isLoop && pts.length > 2) {
+        doc.line(pts[pts.length - 1].x, pts[pts.length - 1].y, pts[0].x, pts[0].y);
+      }
+
+      pts.forEach((pt, idx) => {
+        doc.setFillColor(idx === 0 ? 74 : 184, idx === 0 ? 93 : 93, idx === 0 ? 78 : 59);
+        doc.circle(pt.x, pt.y, 2.3, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(38, 41, 38);
+        doc.text(pt.label, Math.min(pt.x + 3.5, mapX + mapW - 42), pt.y + 1);
+      });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 100, 100);
+      doc.text(`Inicio: ${pdf.coordsInicio}   ·   Destino: ${pdf.coordsDestino}`, mapX + 4, mapY + mapH - 3);
+
+      let y = 126;
+      doc.setTextColor(38, 41, 38);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('Descripción del recorrido', 14, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      const descLines = doc.splitTextToSize(es.descripcion, 182);
+      doc.text(descLines, 14, y);
+      y += descLines.length * 5 + 5;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('Hitos del itinerario', 14, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      pdf.hitos.forEach(h => {
+        const lines = doc.splitTextToSize(`• ${h}`, 182);
+        doc.text(lines, 14, y);
+        y += lines.length * 5 + 1.5;
+      });
+
+      y += 4;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('Recomendaciones y seguridad', 14, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      const warnLines = doc.splitTextToSize(`• ${es.aviso}`, 182);
+      doc.text(warnLines, 14, y);
+      y += warnLines.length * 5 + 1.5;
+      pdf.consejos.forEach(c => {
+        const lines = doc.splitTextToSize(`• ${c}`, 182);
+        doc.text(lines, 14, y);
+        y += lines.length * 5 + 1.5;
+      });
+
+      y += 5;
+      doc.setTextColor(74, 93, 78);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.textWithLink('Abrir track oficial en Wikiloc: ' + ruta.wikilocUrl, 14, Math.min(y, 282), { url: ruta.wikilocUrl });
+
+      doc.save(ruta.pdfFilename);
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 3: FIESTAS Y TRADICIÓN
+    // -------------------------------------------------------------------------
+    function renderFiestas() {
+      const t = UI_TEXTS[currentLang];
+      const main = document.getElementById('tab-content');
+
+      const cardsHtml = FIESTAS_DATA.map(item => {
+        const loc = item[currentLang] || item.es;
+        return `
+          <article onclick="openFiestaModal('${item.id}')" class="bg-white rounded-3xl overflow-hidden shadow-xs border border-stone-200/80 cursor-pointer flex flex-col">
+            <div class="relative h-44 sm:h-48 w-full bg-stone-200">
+              <img src="${item.foto}" alt="${loc.nombre}" onerror="handleImgError(this, '${loc.nombre.replace(/'/g, '')}', '#9A3412', '#B85D3B')" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+              <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-terracota shadow-xs">
+                📅 ${loc.fecha}
+              </span>
+              <div class="absolute bottom-3 left-4 right-4 text-white hero-text-shadow">
+                <h3 class="font-serif font-bold text-base sm:text-lg leading-tight">${loc.nombre}</h3>
+              </div>
+            </div>
+            <div class="p-4 flex items-center justify-between gap-3">
+              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed line-clamp-3 flex-1">${loc.resumen}</p>
+              <span class="shrink-0 text-xs font-bold text-terracota bg-terracota/10 px-3 py-2 rounded-xl whitespace-nowrap">
+                ${t.readMore} →
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      main.innerHTML = `
+        <section class="space-y-1">
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-pizarra">${t.fiestasTitle}</h2>
+          <p class="text-xs text-stone-500">${t.fiestasSubtitle}</p>
+        </section>
+
+        <div class="space-y-4">
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    function openFiestaModal(id) {
+      const item = FIESTAS_DATA.find(f => f.id === id);
+      if (!item) return;
+      const loc = item[currentLang] || item.es;
+      const t = UI_TEXTS[currentLang];
+
+      const modal = document.getElementById('detail-modal');
+      const card = document.getElementById('detail-modal-card');
+
+      const extraSectionsHtml = loc.elementosClave ? `
+        <div class="bg-piedra border border-stone-200/80 rounded-2xl p-3.5 sm:p-4 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-terracota">✨ ${t.keyMomentsLabel}</p>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-stone-700 leading-relaxed">
+            ${loc.elementosClave.map(el => {
+              const colonIdx = el.indexOf(':');
+              if (colonIdx !== -1) {
+                const boldPart = el.slice(0, colonIdx + 1);
+                const restPart = el.slice(colonIdx + 1);
+                return `<li class="flex items-start gap-2"><span class="text-terracota font-bold">•</span><span><strong class="text-pizarra">${boldPart}</strong>${restPart}</span></li>`;
+              }
+              return `<li class="flex items-start gap-2"><span class="text-terracota font-bold">•</span><span>${el}</span></li>`;
+            }).join('')}
+          </ul>
+        </div>
+        ${loc.curiosidad ? `
+          <div class="bg-piedra border border-terracota/25 rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-terracota flex items-center gap-1.5">
+              <span>💡</span> ${t.curiosityLabel}
+            </p>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${loc.curiosidad}</p>
+          </div>
+        ` : ''}
+      ` : `
+        <div class="bg-piedra border border-stone-200/80 rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-terracota">✨ ${t.traditionLabel}</p>
+          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${loc.simbologia}</p>
+        </div>
+      `;
+
+      card.innerHTML = `
+        <div class="relative h-48 sm:h-56 w-full bg-stone-200 shrink-0">
+          <img src="${item.foto}" alt="${loc.nombre}" onerror="handleImgError(this, '${loc.nombre.replace(/'/g, '')}', '#9A3412', '#B85D3B')" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+          <button onclick="closeDetailModal()" aria-label="Cerrar" class="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white rounded-full p-2.5 backdrop-blur-xs transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <div class="absolute bottom-3 left-4 right-4 text-white hero-text-shadow">
+            <span class="inline-block text-[11px] font-bold bg-terracota px-2.5 py-0.5 rounded-full mb-1">📅 ${loc.fecha}</span>
+            <h3 class="font-serif font-bold text-lg sm:text-xl leading-tight">${loc.nombre}</h3>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-stone-700 leading-relaxed safe-bottom">
+          <p class="text-[13px] sm:text-sm">${loc.historia}</p>
+          ${extraSectionsHtml}
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 4: GUÍA PRÁCTICA Y DIRECTORIO LOCAL
+    // -------------------------------------------------------------------------
+    function renderGuia() {
+      const t = UI_TEXTS[currentLang];
+      const main = document.getElementById('tab-content');
+      const items = DIRECTORIO_DATA[currentGuiaFilter] || [];
+
+      const dirCardsHtml = items.map(biz => {
+        const desc = biz[currentLang] || biz.es;
+        return `
+          <div class="bg-piedra border border-stone-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <h4 class="font-bold text-sm text-pizarra leading-snug">${biz.nombre}</h4>
+              <p class="text-xs text-stone-500 mt-0.5 leading-relaxed">${desc}</p>
+            </div>
+            ${(biz.tel || biz.mapsUrl) ? `
+              <div class="flex flex-wrap items-center gap-2 shrink-0 pt-1 sm:pt-0">
+                ${biz.tel ? `
+                  <a href="tel:${biz.tel}" class="flex-1 sm:flex-initial text-center px-3 py-2.5 rounded-xl bg-terracota hover:bg-terracota/90 text-white text-xs font-bold whitespace-nowrap transition">
+                    📞 ${biz.telDisplay}
+                  </a>
+                ` : ''}
+                ${biz.mapsUrl ? `
+                  <a href="${biz.mapsUrl}" target="_blank" rel="noopener" class="flex-1 sm:flex-initial text-center px-3 py-2.5 rounded-xl bg-olivo/15 hover:bg-olivo/25 text-olivo text-xs font-bold whitespace-nowrap transition">
+                    📍 ${t.btnMap}
+                  </a>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      main.innerHTML = `
+        <section class="space-y-1">
+          <h2 class="font-serif font-bold text-xl sm:text-2xl text-pizarra">${t.guiaTitle}</h2>
+          <p class="text-xs text-stone-500">${t.guiaSubtitle}</p>
+        </section>
+
+        <!-- OFICINA DE TURISMO -->
+        <section class="bg-gradient-to-br from-olivo to-emerald-900 text-white rounded-3xl p-4 shadow-sm space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="font-serif font-bold text-base sm:text-lg leading-tight">${t.oficinaTitle}</h3>
+              <p class="text-[11px] text-emerald-200 font-medium mt-0.5">Palacio de los Segura</p>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Palacio+de+los+Segura+Orce+Granada" target="_blank" rel="noopener" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] transition">
+              📍 ${t.btnMap}
+            </a>
+          </div>
+          <p class="text-xs text-emerald-50/90 leading-relaxed">${t.oficinaDesc}</p>
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            <a href="tel:676748013" class="py-2 px-1.5 rounded-xl bg-white text-olivo font-bold text-[11px] text-center shadow-xs hover:bg-emerald-50 transition whitespace-nowrap">
+              📱 676 74 80 13
+            </a>
+            <a href="tel:676340931" class="py-2 px-1.5 rounded-xl bg-white text-olivo font-bold text-[11px] text-center shadow-xs hover:bg-emerald-50 transition whitespace-nowrap">
+              📱 676 34 09 31
+            </a>
+            <a href="tel:958746171" class="py-2 px-1.5 rounded-xl bg-white text-olivo font-bold text-[11px] text-center shadow-xs hover:bg-emerald-50 transition whitespace-nowrap">
+              📞 958 74 61 71
+            </a>
+          </div>
+          <a href="mailto:oficinadeturismoorce@gmail.com" class="w-full py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-medium text-[11px] flex items-center justify-center gap-1.5 transition truncate">
+            ✉️ oficinadeturismoorce@gmail.com
+          </a>
+        </section>
+
+        <!-- DIRECTORIO LOCAL -->
+        <section class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-xs border border-stone-200/80 space-y-3.5">
+          <h3 class="font-serif font-bold text-base sm:text-lg text-pizarra">${t.dirTitle}</h3>
+
+          <div class="grid grid-cols-2 sm:flex gap-1.5 pb-1">
+            <button onclick="setGuiaFilter('restaurantes')" class="px-3 py-2.5 rounded-2xl text-xs font-semibold text-center transition-all ${currentGuiaFilter === 'restaurantes' ? 'bg-terracota text-white shadow-xs' : 'bg-stone-100 text-stone-600'}">
+              ${t.tabRestaurantes}
+            </button>
+            <button onclick="setGuiaFilter('cafeterias')" class="px-3 py-2.5 rounded-2xl text-xs font-semibold text-center transition-all ${currentGuiaFilter === 'cafeterias' ? 'bg-terracota text-white shadow-xs' : 'bg-stone-100 text-stone-600'}">
+              ${t.tabCafeterias}
+            </button>
+            <button onclick="setGuiaFilter('comida')" class="px-3 py-2.5 rounded-2xl text-xs font-semibold text-center transition-all ${currentGuiaFilter === 'comida' ? 'bg-terracota text-white shadow-xs' : 'bg-stone-100 text-stone-600'}">
+              ${t.tabComida}
+            </button>
+            <button onclick="setGuiaFilter('servicios')" class="px-3 py-2.5 rounded-2xl text-xs font-semibold text-center transition-all ${currentGuiaFilter === 'servicios' ? 'bg-terracota text-white shadow-xs' : 'bg-stone-100 text-stone-600'}">
+              ${t.tabServicios}
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${dirCardsHtml}
+          </div>
+        </section>
+
+        <!-- SABORES Y ALOJAMIENTO -->
+        <section class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-2">
+          <h3 class="font-serif font-bold text-base sm:text-lg text-pizarra">🍲 ${t.saboresTitle}</h3>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${t.saboresText}</p>
+        </section>
+
+        <!-- CONSEJOS PRÁCTICOS -->
+        <section class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-2.5">
+          <h3 class="font-serif font-bold text-base sm:text-lg text-pizarra">🧭 ${t.consejosTitle}</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
+            ${t.consejosList.map(c => `<li class="flex items-start gap-2"><span class="text-terracota font-bold">•</span><span>${c}</span></li>`).join('')}
+          </ul>
+        </section>
+
+        <!-- EMERGENCIAS -->
+        <section class="bg-red-50/90 border border-red-200/80 rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-serif font-bold text-base text-red-950">🚨 ${t.emergenciasTitle}</h3>
+            <a href="tel:112" class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow-xs shrink-0">
+              📞 112
+            </a>
+          </div>
+          <p class="text-xs text-red-900 leading-relaxed">${t.emergenciasText}</p>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // PWA: BANNER DISCRETO DE INSTALACIÓN Y DETECCIÓN DE ESTADO
+    // =========================================================================
+    const PWA_INSTALLED_KEY = 'orce_pwa_installed';
+    const PWA_DISMISSED_KEY = 'orce_pwa_dismissed';
+    let deferredInstallPrompt = null;
+    let pwaBannerAvailable = false;
+
+    function isRunningAsInstalledPwa() {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true ||
+        document.referrer.includes('android-app://')
+      );
+    }
+
+    function isIosSafari() {
+      const ua = window.navigator.userAgent || '';
+      const isIosDevice = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+      return isIosDevice && !isOtherBrowser;
+    }
+
+    function hidePwaBanner() {
+      const el = document.getElementById('pwa-install-banner');
+      if (!el) return;
+      el.classList.add('hidden');
+      el.innerHTML = '';
+    }
+
+    function renderPwaBanner() {
+      const el = document.getElementById('pwa-install-banner');
+      if (!el) return;
+
+      if (isRunningAsInstalledPwa()) {
+        localStorage.setItem(PWA_INSTALLED_KEY, '1');
+        hidePwaBanner();
+        return;
+      }
+
+      if (!pwaBannerAvailable || localStorage.getItem(PWA_INSTALLED_KEY) === '1' || localStorage.getItem(PWA_DISMISSED_KEY) === '1') {
+        hidePwaBanner();
+        return;
+      }
+
+      const t = UI_TEXTS[currentLang];
+      el.innerHTML = `
+        <div class="relative bg-white/95 border border-terracota/30 rounded-2xl p-3 sm:p-3.5 shadow-xs flex items-center gap-3 pr-8">
+          <div class="w-10 h-10 rounded-xl bg-terracota/10 border border-terracota/25 text-terracota flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 15.75h3m-1.5-6v4.5m0 0l-1.75-1.75M12 15.75l1.75-1.75" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-xs sm:text-sm text-pizarra leading-tight">${t.pwaTitle}</p>
+            <p class="text-[11px] text-stone-500 leading-snug mt-0.5">${t.pwaSubtitle}</p>
+          </div>
+          <button onclick="triggerPwaInstall()" class="shrink-0 bg-terracota hover:bg-terracota/90 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs transition active:scale-95 whitespace-nowrap">
+            ${t.pwaBtn}
+          </button>
+          <button onclick="dismissPwaBanner()" aria-label="${t.pwaCloseLabel}" class="absolute top-1.5 right-1.5 text-stone-400 hover:text-stone-700 p-1.5 rounded-lg transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      `;
+      el.classList.remove('hidden');
+    }
+
+    function dismissPwaBanner() {
+      localStorage.setItem(PWA_DISMISSED_KEY, '1');
+      pwaBannerAvailable = false;
+      hidePwaBanner();
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          localStorage.setItem(PWA_INSTALLED_KEY, '1');
+          pwaBannerAvailable = false;
+          hidePwaBanner();
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      if (isIosSafari()) {
+        openIosInstallModal();
+      }
+    }
+
+    function openIosInstallModal() {
+      const t = UI_TEXTS[currentLang];
+      const modal = document.getElementById('ios-install-modal');
+      const card = document.getElementById('ios-install-card');
+      if (!modal || !card) return;
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-terracota/10 text-terracota flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            </div>
+            <h3 class="font-serif font-bold text-lg text-pizarra">${t.pwaIosTitle}</h3>
+          </div>
+          <button onclick="closeIosInstallModal()" aria-label="Cerrar" class="text-stone-400 hover:text-stone-700 p-1.5 rounded-full">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${t.pwaIosIntro}</p>
+
+        <div class="space-y-2.5 text-xs sm:text-sm text-pizarra">
+          <div class="bg-piedra border border-stone-200/80 rounded-2xl p-3 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-terracota text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <p class="leading-relaxed">${t.pwaIosStep1}</p>
+          </div>
+          <div class="bg-piedra border border-stone-200/80 rounded-2xl p-3 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-terracota text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <p class="leading-relaxed">${t.pwaIosStep2}</p>
+          </div>
+        </div>
+
+        <button onclick="confirmIosInstalled()" class="w-full py-3 px-4 rounded-2xl bg-terracota hover:bg-terracota/90 text-white font-bold text-xs sm:text-sm shadow-xs transition">
+          ${t.pwaIosDoneBtn}
+        </button>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeIosInstallModal(event) {
+      if (event && event.target && event.target.id !== 'ios-install-modal') return;
+      const modal = document.getElementById('ios-install-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmIosInstalled() {
+      localStorage.setItem(PWA_INSTALLED_KEY, '1');
+      pwaBannerAvailable = false;
+      closeIosInstallModal();
+      hidePwaBanner();
+      showToast(UI_TEXTS[currentLang].pwaInstalledToast);
+    }
+
+    async function initPwa() {
+      if ('serviceWorker' in navigator) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then(reg => {
+            reg.update().catch(() => {});
+          })
+          .catch(() => {});
+      }
+
+      if (isRunningAsInstalledPwa()) {
+        localStorage.setItem(PWA_INSTALLED_KEY, '1');
+        localStorage.removeItem(PWA_DISMISSED_KEY);
+        hidePwaBanner();
+        return;
+      }
+
+      if (typeof navigator.getInstalledRelatedApps === 'function') {
+        try {
+          const relatedApps = await navigator.getInstalledRelatedApps();
+          if (relatedApps.length > 0) {
+            localStorage.setItem(PWA_INSTALLED_KEY, '1');
+            hidePwaBanner();
+            return;
+          } else if (localStorage.getItem(PWA_INSTALLED_KEY) === '1') {
+            localStorage.removeItem(PWA_INSTALLED_KEY);
+            localStorage.removeItem(PWA_DISMISSED_KEY);
+          }
+        } catch (e) {}
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+
+        if (localStorage.getItem(PWA_INSTALLED_KEY) === '1') {
+          localStorage.removeItem(PWA_INSTALLED_KEY);
+          localStorage.removeItem(PWA_DISMISSED_KEY);
+        }
+
+        if (localStorage.getItem(PWA_DISMISSED_KEY) !== '1') {
+          pwaBannerAvailable = true;
+          renderPwaBanner();
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        localStorage.setItem(PWA_INSTALLED_KEY, '1');
+        deferredInstallPrompt = null;
+        pwaBannerAvailable = false;
+        hidePwaBanner();
+        showToast(UI_TEXTS[currentLang].pwaInstalledToast);
+      });
+
+      if (isIosSafari() && localStorage.getItem(PWA_INSTALLED_KEY) !== '1' && localStorage.getItem(PWA_DISMISSED_KEY) !== '1') {
+        pwaBannerAvailable = true;
+        renderPwaBanner();
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN INMEDIATA AL CARGAR EL DOM
+    // =========================================================================
+    const OFFLINE_CACHE_NAME = 'descubre-orce-offline-v3';
+
+    function warmOfflineCache() {
+      if (!('caches' in window) || !navigator.onLine) return;
+      const assetsToCache = [
+        './',
+        './index.html',
+        './manifest.json',
+        './icon-192.png',
+        './icon-512.png',
+        'https://cdn.tailwindcss.com',
+        'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+        ...MONUMENTOS_DATA.map(m => m.foto),
+        FUENCALIENTE_DATA.foto,
+        RAPAMONTERAS_DATA.foto,
+        ...FIESTAS_DATA.map(f => f.foto)
+      ];
+
+      caches.keys().then(keys => {
+        keys.forEach(k => {
+          if (k.startsWith('descubre-orce-offline-') && k !== OFFLINE_CACHE_NAME) {
+            caches.delete(k).catch(() => {});
+          }
+        });
+      }).catch(() => {});
+
+      caches.open(OFFLINE_CACHE_NAME).then(cache => {
+        assetsToCache.forEach(url => {
+          fetch(url, { cache: 'reload' })
+            .then(res => {
+              if (res && res.ok) cache.put(url, res);
+            })
+            .catch(() => {});
+        });
+      }).catch(() => {});
+    }
+
+    function startApp() {
+      loadCachedEvents();
+      initPwa();
+      renderUpcomingBanner();
+      renderCurrentTab();
+      loadEventsFromGoogleSheets();
+      warmOfflineCache();
+      preCacheOrceMapTiles();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startApp);
+    } else {
+      startApp();
+    }
+  </script>
+</body>
+</html>
