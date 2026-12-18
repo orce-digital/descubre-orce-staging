@@ -27,7 +27,7 @@ uses: actions/checkout@v4
       node-version: "20"
 
   - name: Generar páginas SEO y sitemap.xml
-    run: node build-seo.mjs
+    run: node build-seo.js
 
   - name: Configurar GitHub Pages
     uses: actions/configure-pages@v5
