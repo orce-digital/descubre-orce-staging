@@ -468,7 +468,7 @@
         return window.ORCE_BASE_PATH.replace(/\/+$/, '');
       }
       const path = window.location.pathname || '/';
-      const match = path.match(/^(\/.*?)\/(?:monumentos|prehistoria|actividades|fiestas|tradiciones|diccionario|gastronomia|restaurantes|recetas|info|guia)(?:\/.*)?$/i);
+      const match = path.match(/^(.*?)\/(?:monumentos|prehistoria|actividades|fiestas|tradiciones|diccionario|gastronomia|restaurantes|recetas|info|guia)(?:\/|$)/i);
       if (match) return match[1].replace(/\/+$/, '');
       if (/\.html?$/i.test(path)) return path.replace(/\/[^/]*$/, '');
       return path.replace(/\/+$/, '');
@@ -481,11 +481,25 @@
       return (proto === 'http:' || proto === 'https:') && Boolean(window.location.hostname);
     }
 
-    const now = new Date();
-    let calYear = now.getFullYear();
-    let calMonth = now.getMonth();
-    let selectedCalDate = null;
+    function resolveAssetUrl(path) {
+      const clean = String(path || '').trim();
+      if (!clean) return '';
+      if (/^(?:https?:|data:|blob:)/i.test(clean)) return clean;
+      const rel = clean.replace(/^\.?\//, '');
+      if (!isCleanUrlSupported()) return rel;
+      const base = APP_BASE_PATH ? APP_BASE_PATH.replace(/\/+$/, '') : '';
+      return `${base}/${rel}`;
+    }
 
+    function isSafeImageUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean || /[<>"']/.test(clean)) return false;
+      if (/^https?:\/\//i.test(clean)) return true;
+      if (window.location.protocol === 'file:' && /^file:\/\//i.test(clean)) return true;
+      if (clean.startsWith('/') && !clean.startsWith('//')) return true;
+      if (/^(?:\.\/)?fotos\//i.test(clean)) return true;
+      return false;
+    }
     // Escapa cadenas para atributos HTML/texto de forma segura
     function escapeAttr(str) {
       return String(str || '')
