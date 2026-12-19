@@ -13,17 +13,17 @@ const ORCE_CONFIG = {
   // 2. Pestaña "Diccionario" de Google Sheets (opcional)
   // Pega aquí el enlace CSV al publicar la pestaña "Diccionario".
   // Mientras esté vacío '', se muestran las 132 palabras base de este archivo.
-  diccionarioCsvUrl: '',
+  diccionarioCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRQsgRk0O34OeDoI3yzsmzrpYjg9e_x0PMp7JsXP_nI4FX1KQmoMmxzNFGSYemj_mbYxCNpzCxfzFgn/pub?gid=1619617174&single=true&output=csv',
 
   // 3. Pestañas individuales de "Cartas" en Google Sheets (1 pestaña por restaurante)
   // Pega aquí el enlace CSV de cada pestaña publicada ("Archivo -> Compartir -> Publicar en la web -> CSV").
   // Mientras un restaurante esté vacío '', muestra el aviso para consultar por teléfono o WhatsApp.
   cartasCsvUrls: {
-    'salero': '',     // Pestaña: Carta Salero (El Rincón del Salero)
-    'maricruz': '',   // Pestaña: Carta Maricruz (Bar Restaurante Maricruz)
-    'alcazaba': '',   // Pestaña: Carta Alcazaba (Restaurante La Alcazaba)
-    'la-plaza': '',   // Pestaña: Carta La Plaza (Cervecería Bar La Plaza)
-    'canizo': ''      // Pestaña: Carta Cañizo (Chiringuito Cañizo)
+    'salero': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRQsgRk0O34OeDoI3yzsmzrpYjg9e_x0PMp7JsXP_nI4FX1KQmoMmxzNFGSYemj_mbYxCNpzCxfzFgn/pub?gid=136835259&single=true&output=csv',     // Pestaña: Carta Salero (El Rincón del Salero)
+    'maricruz': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRQsgRk0O34OeDoI3yzsmzrpYjg9e_x0PMp7JsXP_nI4FX1KQmoMmxzNFGSYemj_mbYxCNpzCxfzFgn/pub?gid=1070135749&single=true&output=csv',   // Pestaña: Carta Maricruz (Bar Restaurante Maricruz)
+    'alcazaba': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRQsgRk0O34OeDoI3yzsmzrpYjg9e_x0PMp7JsXP_nI4FX1KQmoMmxzNFGSYemj_mbYxCNpzCxfzFgn/pub?gid=163112796&single=true&output=csv',   // Pestaña: Carta Alcazaba (Restaurante La Alcazaba)
+    'la-plaza': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRQsgRk0O34OeDoI3yzsmzrpYjg9e_x0PMp7JsXP_nI4FX1KQmoMmxzNFGSYemj_mbYxCNpzCxfzFgn/pub?gid=861492557&single=true&output=csv',   // Pestaña: Carta La Plaza (Cervecería Bar La Plaza)
+    'canizo': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRQsgRk0O34OeDoI3yzsmzrpYjg9e_x0PMp7JsXP_nI4FX1KQmoMmxzNFGSYemj_mbYxCNpzCxfzFgn/pub?gid=482846829&single=true&output=csv'      // Pestaña: Carta Cañizo (Chiringuito Cañizo)
   },
 
   // (Opcional) Solo si algún día prefieres una única pestaña compartida con columna "restaurante".
