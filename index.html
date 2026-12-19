@@ -423,17 +423,17 @@
   </div>
 
   <!-- LIGHTBOX CARTEL DE EVENTO (AMPLIACIÓN LIMPIA) -->
-  <div id="poster-lightbox" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4" onclick="closePosterLightbox()">
-    <div class="relative max-w-lg w-full flex flex-col items-center" onclick="event.stopPropagation()">
-      <button onclick="closePosterLightbox()" aria-label="Cerrar cartel" class="self-end mb-2 bg-white/15 hover:bg-white/25 text-white rounded-full p-2.5 transition">
+  <div id="poster-lightbox" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[60] hidden items-center justify-center p-3 sm:p-4" onclick="closePosterLightbox()">
+    <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <button type="button" onclick="closePosterLightbox()" aria-label="Cerrar imagen" class="self-end mb-2 bg-white/15 hover:bg-white/25 text-white rounded-full p-2.5 transition">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
-      <img id="poster-lightbox-img" src="" alt="Cartel del evento" referrerpolicy="no-referrer" class="max-h-[82dvh] w-auto max-w-full rounded-2xl shadow-2xl object-contain bg-stone-900" />
+      <img id="poster-lightbox-img" src="" alt="Imagen ampliada" referrerpolicy="no-referrer" class="max-h-[80dvh] w-auto max-w-full rounded-2xl shadow-2xl object-contain bg-stone-900" />
+      <p id="poster-lightbox-caption" class="hidden mt-2.5 text-xs sm:text-sm text-white/90 text-center font-medium px-2"></p>
     </div>
   </div>
-
   <!-- TOAST DE NOTIFICACIONES -->
   <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2 w-max max-w-[90vw]">
     <div id="toast-msg" class="bg-pizarra text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg text-center"></div>
