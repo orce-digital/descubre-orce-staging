@@ -4394,25 +4394,48 @@
       renderActividades();
     }
 
-    function openPosterLightbox(url) {
-      if (!isSafeHttpUrl(url)) return;
+   function openPosterLightbox(url, caption = '') {
+      if (!isSafeImageUrl(url)) return;
       const box = document.getElementById('poster-lightbox');
       const img = document.getElementById('poster-lightbox-img');
+      const cap = document.getElementById('poster-lightbox-caption');
       if (!box || !img) return;
       img.src = url;
+      img.alt = caption || 'Imagen ampliada';
+      if (cap) {
+        if (caption) {
+          cap.textContent = caption;
+          cap.classList.remove('hidden');
+        } else {
+          cap.textContent = '';
+          cap.classList.add('hidden');
+        }
+      }
       box.classList.remove('hidden');
       box.classList.add('flex');
+    }
+
+    function openPhotoLightbox(target) {
+      const imgEl = (target && target.tagName === 'IMG') ? target : (target ? target.querySelector('img') : null);
+      if (!imgEl) return;
+      const src = imgEl.getAttribute('src') || imgEl.currentSrc || '';
+      if (!isSafeImageUrl(src)) return;
+      openPosterLightbox(src, imgEl.getAttribute('alt') || '');
     }
 
     function closePosterLightbox() {
       const box = document.getElementById('poster-lightbox');
       const img = document.getElementById('poster-lightbox-img');
+      const cap = document.getElementById('poster-lightbox-caption');
       if (!box) return;
       box.classList.add('hidden');
       box.classList.remove('flex');
       if (img) img.src = '';
+      if (cap) {
+        cap.textContent = '';
+        cap.classList.add('hidden');
+      }
     }
-
     function renderActividades() {
       const t = UI_TEXTS[currentLang];
       const container = document.getElementById('tab-actividades');
