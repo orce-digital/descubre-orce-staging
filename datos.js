@@ -805,52 +805,52 @@ const MONUMENTOS_DATA = [
 // =============================================================================
 const RUTA_ORCE_DATA = {
   id: 'ruta-monumental-orce',
-  foto: 'fotos/alcazaba.jpeg',
-  distancia: '~0,5 km',
+  foto: 'fotos/plaza-nueva.jpg',
+  distancia: '~0,7 km',
   es: {
     badge: 'Paseo Urbano · Lista para audioguía',
-    titulo: 'Ruta por Orce: Monumentos y Casco Histórico',
-    subtitulo: 'Recorrido a pie por los principales lugares del pueblo con tu ubicación GPS en tiempo real',
-    descripcion: 'Sigue las paradas numeradas en el mapa a tu propio ritmo y usa tu punto azul GPS para orientarte de un monumento a otro. Muy pronto cada parada contará también con su propio audio.',
-    duracion: '30 – 45 min',
+    titulo: 'Ruta por Orce: Monumentos y Calle Poco Trigo',
+    subtitulo: 'Recorrido circular a pie desde Plaza Nueva con tu ubicación GPS en tiempo real',
+    descripcion: 'Sal desde la Plaza Nueva, descubre la Alcazaba, la Iglesia, el Palacio de los Segura y el Museo José Gibert, recorre la antigua calle Poco Trigo y regresa de nuevo a la plaza.',
+    duracion: '35 – 50 min',
     dificultad: 'Muy fácil'
   },
   fr: {
     badge: 'Balade Urbaine · Prête pour audioguide',
-    titulo: 'Itinéraire d’Orce : Monuments et Centre Historique',
-    subtitulo: 'Parcours à pied vers les lieux essentiels du village avec votre position GPS en temps réel',
-    descripcion: 'Suivez les étapes numérotées sur la carte à votre rythme grâce à votre point bleu GPS. Chaque étape accueillera très bientôt son propre audio.',
-    duracion: '30 – 45 min',
+    titulo: 'Itinéraire d’Orce : Monuments et Rue Poco Trigo',
+    subtitulo: 'Parcours en boucle à pied depuis la Plaza Nueva avec GPS en temps réel',
+    descripcion: 'Partez de la Plaza Nueva, découvrez l’Alcazaba, l’Église, le Palacio de los Segura et le Musée José Gibert, passez par l’ancienne rue Poco Trigo et revenez sur la place.',
+    duracion: '35 – 50 min',
     dificultad: 'Très facile'
   },
   en: {
     badge: 'Town Walk · Audio guide ready',
-    titulo: 'Orce Walking Tour: Monuments & Historic Centre',
-    subtitulo: 'Easy self-guided walk through town landmarks with your live GPS location',
-    descripcion: 'Follow the numbered stops on the map at your own pace using your live blue GPS dot to move between landmarks. Audio tracks for every stop are coming soon.',
-    duracion: '30 – 45 min',
+    titulo: 'Orce Walking Tour: Monuments & Poco Trigo Street',
+    subtitulo: 'Circular self-guided walk from Plaza Nueva with live GPS location',
+    descripcion: 'Start at Plaza Nueva, visit the Alcazaba, Church, Palacio de los Segura and José Gibert Museum, stroll along the old Poco Trigo street and return to the square.',
+    duracion: '35 – 50 min',
     dificultad: 'Very easy'
   },
   paradas: [
     {
       orden: 1,
-      id: 'stop-cuatro-canos',
-      monumentoId: 'mon-5',
-      coords: [37.7217, -2.4793],
-      foto: 'fotos/cuatro-canos.jpeg',
-      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Fuente+de+los+Cuatro+Canos+Orce+Granada',
+      id: 'stop-plaza-nueva-inicio',
+      monumentoId: 'mon-9',
+      coords: [37.7219, -2.4792],
+      foto: 'fotos/plaza-nueva.jpg',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Nueva+Orce+Granada',
       audio: { es: '', fr: '', en: '' },
       es: {
-        titulo: 'Fuente de los Cuatro Caños',
-        intro: 'Punto de inicio junto a Plaza Nueva. Descubre cómo los manantiales naturales y el agua han marcado la vida cotidiana de Orce.'
+        titulo: 'Plaza Nueva (Salida)',
+        intro: 'Punto de partida junto al Ayuntamiento. Epicentro de la vida de Orce y escenario de sus fiestas, verbenas y actos públicos.'
       },
       fr: {
-        titulo: 'Fuente de los Cuatro Caños',
-        intro: 'Point de départ près de la Plaza Nueva. Découvrez comment les sources naturelles et l’eau ont façonné la vie quotidienne à Orce.'
+        titulo: 'Plaza Nueva (Départ)',
+        intro: 'Point de départ près de la Mairie. Épicentre de la vie d’Orce et lieu de ses fêtes et bals.'
       },
       en: {
-        titulo: 'Fuente de los Cuatro Caños',
-        intro: 'Starting point next to Plaza Nueva. Discover how natural springs and water shaped everyday life in Orce.'
+        titulo: 'Plaza Nueva (Start)',
+        intro: 'Starting point by the Town Hall. Epicentre of life in Orce and venue for its festivals and public events.'
       }
     },
     {
@@ -862,15 +862,15 @@ const RUTA_ORCE_DATA = {
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alcazaba+de+las+Siete+Torres+Orce+Granada',
       audio: { es: '', fr: '', en: '' },
       es: {
-        titulo: 'Alcazaba de las Siete Torres',
+        titulo: 'Alcazaba de las Siete Torres (Castillo)',
         intro: 'Fortaleza islámica y nazarí presidida por su Torre del Homenaje castellana del siglo XVI, declarada Bien de Interés Cultural.'
       },
       fr: {
-        titulo: 'Alcazaba de las Siete Torres',
+        titulo: 'Alcazaba de las Siete Torres (Château)',
         intro: 'Forteresse islamique et nasride dominée par son donjon castillan du XVIe siècle, classée Bien d’Intérêt Culturel.'
       },
       en: {
-        titulo: 'Alcazaba de las Siete Torres',
+        titulo: 'Alcazaba de las Siete Torres (Castle)',
         intro: 'Islamic and Nasrid fortress crowned by its 16th-century Castilian Keep Tower, listed as a Site of Cultural Interest.'
       }
     },
@@ -926,42 +926,59 @@ const RUTA_ORCE_DATA = {
       audio: { es: '', fr: '', en: '' },
       es: {
         titulo: 'Centro Primeros Pobladores «José Gibert»',
-        intro: 'Cierra la ruta viajando más de 1,4 millones de años atrás para conocer a los primeros pobladores de Europa y la fauna prehistórica.'
+        intro: 'Viaja más de 1,4 millones de años atrás para conocer a los primeros pobladores de Europa y la fauna prehistórica de Orce.'
       },
       fr: {
         titulo: 'Centre Premiers Habitants « José Gibert »',
-        intro: 'Concluez la balade par un voyage de plus de 1,4 million d’années à la rencontre des premiers habitants d’Europe.'
-      },
-en: {
-titulo: '“José Gibert” Early Humans Centre',
-intro: 'Finish the walk travelling over 1.4 million years back to meet Europe’s earliest hominins and prehistoric wildlife.'
-}
-}
-/*
-// OPCIONAL — Parada 6: Mirador de la Cruz de Rapamonteras
-// Para activarla, quita las marcas de comentario de arriba y abajo y pega sus coordenadas exactas desde Google Maps:
-,{
-orden: 6,
-id: 'stop-rapamonteras',
-monumentoId: '',
-coords: [37.72068, -2.47900],
-foto: 'fotos/cruz-rapamonteras.jpg',
-mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Cruz+de+Rapamonteras+Orce+Granada',
-audio: { es: '', fr: '', en: '' },
-es: {
-        titulo: 'Mirador de la Cruz de Rapamonteras',
-        intro: 'Sube por las calles altas para disfrutar de una panorámica 360º sobre los tejados de Orce, la Alcazaba y el Geoparque.'
-      },
-      fr: {
-        titulo: 'Belvédère de la Cruz de Rapamonteras',
-        intro: 'Montez par les ruelles hautes pour profiter d’un panorama à 360º sur Orce, l’Alcazaba et le Géoparc.'
+        intro: 'Voyagez plus de 1,4 million d’années en arrière à la rencontre des premiers habitants d’Europe.'
       },
       en: {
-        titulo: 'Cruz de Rapamonteras Viewpoint',
-        intro: 'Walk up the upper streets for a 360º panorama over Orce’s rooftops, the Alcazaba and the Geopark.'
+        titulo: '“José Gibert” Early Humans Centre',
+        intro: 'Travel over 1.4 million years back to meet Europe’s earliest hominins and prehistoric wildlife.'
+      }
+    },
+    {
+      orden: 6,
+      id: 'stop-poco-trigo',
+      monumentoId: '',
+      coords: [37.7215, -2.4798],
+      foto: 'fotos/calle-poco-trigo.jpg',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Calle+Poco+Trigo+Orce+Granada',
+      audio: { es: '', fr: '', en: '' },
+      es: {
+        titulo: 'Calle Poco Trigo',
+        intro: 'Continúa el regreso por esta supuesta calle antigua de Orce, uno de los rincones con más sabor tradicional y memoria popular del casco histórico.'
+      },
+      fr: {
+        titulo: 'Rue Poco Trigo',
+        intro: 'Poursuivez le retour par cette ancienne rue d’Orce, l’un des coins les plus typiques du centre historique.'
+      },
+      en: {
+        titulo: 'Poco Trigo Street',
+        intro: 'Continue your walk back along this old Orce street, one of the most traditional corners of the historic centre.'
+      }
+    },
+    {
+      orden: 7,
+      id: 'stop-plaza-nueva-fin',
+      monumentoId: 'mon-9',
+      coords: [37.7219, -2.4792],
+      foto: 'fotos/plaza-nueva.jpg',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Nueva+Orce+Granada',
+      audio: { es: '', fr: '', en: '' },
+      es: {
+        titulo: 'Plaza Nueva (Regreso)',
+        intro: 'Fin de la ruta de vuelta al epicentro del pueblo, perfecto para descansar o disfrutar de sus terrazas y bares cercanos.'
+      },
+      fr: {
+        titulo: 'Plaza Nueva (Retour)',
+        intro: 'Fin du parcours de retour au cœur du village, idéal pour profiter des terrasses et bars voisins.'
+      },
+      en: {
+        titulo: 'Plaza Nueva (Return)',
+        intro: 'End of the walk back at the heart of town, ideal to relax at the nearby café terraces and bars.'
       }
     }
-    */
   ]
 };
 
