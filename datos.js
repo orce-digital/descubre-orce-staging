@@ -932,23 +932,23 @@ const RUTA_ORCE_DATA = {
         titulo: 'Centre Premiers Habitants « José Gibert »',
         intro: 'Concluez la balade par un voyage de plus de 1,4 million d’années à la rencontre des premiers habitants d’Europe.'
       },
-      en: {
-        titulo: '“José Gibert” Early Humans Centre',
-        intro: 'Finish the walk travelling over 1.4 million years back to meet Europe’s earliest hominins and prehistoric wildlife.'
-      }
-    }
-    /*
-    // OPCIONAL — Parada 6: Mirador de la Cruz de Rapamonteras
-    // Para activarla, quita /* y */ y pega sus coordenadas exactas desde Google Maps:
-    ,{
-      orden: 6,
-      id: 'stop-rapamonteras',
-      monumentoId: '',
-      coords: [37.72068, -2.47900],
-      foto: 'fotos/cruz-rapamonteras.jpg',
-      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Cruz+de+Rapamonteras+Orce+Granada',
-      audio: { es: '', fr: '', en: '' },
-      es: {
+en: {
+titulo: '“José Gibert” Early Humans Centre',
+intro: 'Finish the walk travelling over 1.4 million years back to meet Europe’s earliest hominins and prehistoric wildlife.'
+}
+}
+/*
+// OPCIONAL — Parada 6: Mirador de la Cruz de Rapamonteras
+// Para activarla, quita las marcas de comentario de arriba y abajo y pega sus coordenadas exactas desde Google Maps:
+,{
+orden: 6,
+id: 'stop-rapamonteras',
+monumentoId: '',
+coords: [37.72068, -2.47900],
+foto: 'fotos/cruz-rapamonteras.jpg',
+mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Cruz+de+Rapamonteras+Orce+Granada',
+audio: { es: '', fr: '', en: '' },
+es: {
         titulo: 'Mirador de la Cruz de Rapamonteras',
         intro: 'Sube por las calles altas para disfrutar de una panorámica 360º sobre los tejados de Orce, la Alcazaba y el Geoparque.'
       },
