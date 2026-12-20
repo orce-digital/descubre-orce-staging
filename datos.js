@@ -698,7 +698,7 @@ const MONUMENTOS_DATA = [
     categoria: 'prehistoria',
     defaultMode: 'walking',
     foto: 'fotos/centro-gibert.jpg',
-    coords: [37.7212, -2.4796],
+    coords: [37.724097844301255, -2.475859461720406],
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Museo+Primeros+Pobladores+Jose+Gibert+Orce+Granada',
     es: {
       nombre: 'Centro de Interpretación Primeros Pobladores «José Gibert»',
@@ -920,7 +920,7 @@ const RUTA_ORCE_DATA = {
       orden: 5,
       id: 'stop-centro-gibert',
       monumentoId: 'mon-6',
-      coords: [37.7212, -2.4796],
+      coords: [37.724097844301255, -2.475859461720406],
       foto: 'fotos/centro-gibert.jpg',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Museo+Primeros+Pobladores+Jose+Gibert+Orce+Granada',
       audio: { es: '', fr: '', en: '' },
