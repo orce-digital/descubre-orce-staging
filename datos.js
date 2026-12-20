@@ -835,7 +835,7 @@ const RUTA_ORCE_DATA = {
     {
       orden: 1,
       id: 'stop-plaza-nueva-inicio',
-      monumentoId: 'mon-9',
+      monumentoId: '',
       coords: [37.7219, -2.4792],
       foto: 'fotos/plaza-nueva.jpg',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Nueva+Orce+Granada',
@@ -961,7 +961,7 @@ const RUTA_ORCE_DATA = {
     {
       orden: 7,
       id: 'stop-plaza-nueva-fin',
-      monumentoId: 'mon-9',
+      monumentoId: '',
       coords: [37.7219, -2.4792],
       foto: 'fotos/plaza-nueva.jpg',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Nueva+Orce+Granada',
