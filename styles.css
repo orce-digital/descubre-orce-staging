@@ -1,0 +1,213 @@
+/* ============================================================================
+DESCUBRE ORCE · ESTILOS PERSONALIZADOS
+Extraído de index.html para mantener el código modular y ligero.
+============================================================================ */
+
+{
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+html {
+scroll-behavior: smooth;
+background-color: #F7F5F0;
+overflow-x: clip;
+}
+
+body {
+margin: 0;
+font-family: 'Inter', system-ui, sans-serif;
+color: #262926;
+background-color: #F7F5F0;
+overflow-x: clip;
+}
+
+.safe-top {
+padding-top: max(0.625rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.shadow-xs {
+box-shadow: 0 1px 2px rgba(38, 41, 38, 0.05);
+}
+
+.backdrop-blur-xs {
+backdrop-filter: blur(4px);
+-webkit-backdrop-filter: blur(4px);
+}
+
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+
+/* Navegación superior tipo píldora en tablet (≥768px) y ordenador (≥1024px) */
+.header-nav-pill {
+display: none;
+align-items: center;
+gap: 0.15rem;
+background-color: #F5F5F4;
+border: 1px solid rgba(231, 229, 228, 0.9);
+padding: 0.25rem;
+border-radius: 1rem;
+flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+.header-nav-pill {
+display: flex;
+}
+}
+
+@media (min-width: 1024px) {
+.header-nav-pill {
+gap: 0.25rem;
+}
+}
+
+.header-nav-btn {
+display: inline-flex;
+align-items: center;
+gap: 0.3rem;
+padding: 0.42rem 0.55rem;
+border-radius: 0.75rem;
+font-size: 0.72rem;
+font-weight: 600;
+color: #57534E;
+text-decoration: none;
+white-space: nowrap;
+transition: all 0.2s ease;
+}
+
+@media (min-width: 1024px) {
+.header-nav-btn {
+gap: 0.42rem;
+padding: 0.45rem 0.85rem;
+font-size: 0.8125rem;
+}
+}
+
+.header-nav-btn:hover {
+color: #262926;
+background-color: rgba(255, 255, 255, 0.7);
+}
+
+.header-nav-btn.is-active {
+background-color: #FFFFFF;
+color: #B85D3B;
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Resaltado breve para enlaces QR directos a restaurantes */
+@keyframes qrHighlightPulse {
+0%, 100% { box-shadow: 0 0 0 0 rgba(184, 93, 59, 0.35); }
+50% { box-shadow: 0 0 0 6px rgba(184, 93, 59, 0.18); }
+}
+
+.qr-highlight {
+border-color: #B85D3B !important;
+animation: qrHighlightPulse 1.2s ease-in-out 2;
+}
+
+/* Carrusel táctil de fotos en tarjetas de restaurantes */
+.rest-carousel-track {
+display: flex;
+overflow-x: auto;
+scroll-snap-type: x mandatory;
+scroll-behavior: smooth;
+-webkit-overflow-scrolling: touch;
+}
+
+.rest-carousel-slide {
+flex: 0 0 100%;
+width: 100%;
+scroll-snap-align: center;
+scroll-snap-stop: always;
+}
+
+/* Mapa interactivo integrado */
+#embedded-route-map {
+width: 100%;
+height: 44vh;
+min-height: 260px;
+max-height: 420px;
+z-index: 1;
+}
+
+/* Mapa de la Ruta por Orce (GPS + Audioguía) */
+#tour-map {
+width: 100%;
+height: 38vh;
+min-height: 225px;
+max-height: 370px;
+z-index: 1;
+}
+
+.dest-pin-badge {
+width: 32px;
+height: 32px;
+border-radius: 9999px;
+background-color: #B85D3B;
+color: #FFFFFF;
+border: 2.5px solid #FFFFFF;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 15px;
+}
+
+@keyframes tourActivePulse {
+0%, 100% { box-shadow: 0 0 0 0 rgba(184, 93, 59, 0.45), 0 4px 12px rgba(0, 0, 0, 0.3); }
+50% { box-shadow: 0 0 0 9px rgba(184, 93, 59, 0), 0 4px 12px rgba(0, 0, 0, 0.3); }
+}
+
+.tour-pin {
+width: 30px;
+height: 30px;
+border-radius: 9999px;
+background-color: #FFFFFF;
+color: #4A5D4E;
+border: 2.5px solid #4A5D4E;
+box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: 'Inter', system-ui, sans-serif;
+font-size: 13px;
+font-weight: 700;
+transition: transform 0.2s ease, background-color 0.2s ease;
+cursor: pointer;
+}
+
+.tour-pin.is-visited {
+background-color: #4A5D4E;
+color: #FFFFFF;
+border-color: #FFFFFF;
+}
+
+.tour-pin.is-active {
+width: 36px;
+height: 36px;
+background-color: #B85D3B;
+color: #FFFFFF;
+border: 3px solid #FFFFFF;
+font-size: 15px;
+animation: tourActivePulse 1.8s ease-in-out infinite;
+}
+
+.user-pulse-dot {
+width: 16px;
+height: 16px;
+border-radius: 9999px;
+background-color: #2563EB;
+border: 3px solid #FFFFFF;
+box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28);
+}
