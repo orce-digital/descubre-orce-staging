@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirigiendo · Descubre Orce</title>
+  <meta name="robots" content="noindex" />
+  <script>
+    (function () {
+      var loc = window.location;
+      var path = loc.pathname || '/';
+      // Detecta si estamos en un repositorio de GitHub Pages con subcarpeta (ej. /descubre-orce-staging)
+      var isGithubIo = /\.github\.io$/i.test(loc.hostname);
+      var segments = path.split('/').filter(Boolean);
+      var base = (isGithubIo && segments.length > 0) ? '/' + segments[0] : '';
+      var relative = base ? path.slice(base.length) : path;
+      if (!relative || relative === '/') relative = '/';
+      var fullTarget = relative + (loc.search || '') + (loc.hash || '');
+      loc.replace(base + '/?r=' + encodeURIComponent(fullTarget));
+    })();
+  </script>
+</head>
+<body style="font-family: system-ui, sans-serif; background: #F7F5F0; color: #262926; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0;">
+  <p style="font-size: 14px;">Cargando Descubre Orce…</p>
+</body>
+</html>
