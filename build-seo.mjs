@@ -6,6 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const ROOT_DIR = process.cwd();
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -56,6 +57,7 @@ const SECTION_PAGES = [
 const ROOT_FILES = [
   'index.html',
   '404.html',
+  'qr-cartas.html',
   'styles.css',
   'datos.js',
   'manifest.json',
@@ -90,13 +92,48 @@ function copyDirRecursive(src, dest) {
 }
 
 /**
- * Adapta index.html para una subcarpeta (/gastronomia/, /info/, etc.)
- * actualizando metadatos SEO y convirtiendo rutas relativas a "../".
+ * Extrae los restaurantes de datos.js de forma segura para generar una página HTML
+ * real (/carta/<id>/index.html) para cada restaurante y sus códigos QR.
  */
-function buildSectionHtml(baseHtml, section) {
+function loadRestaurantesFromDatos(datosPath) {
+  if (!fs.existsSync(datosPath)) return [];
+  const code = fs.readFileSync(datosPath, 'utf8');
+  const context = vm.createContext({
+    console,
+    window: {},
+    document: { addEventListener: () => {}, getElementById: () => null },
+    navigator: {},
+    localStorage: { getItem: () => null, setItem: () => {} }
+  });
+  try {
+    vm.runInContext(code, context, { filename: 'datos.js', timeout: 2000 });
+    const list = vm.runInContext(
+      `(() => {
+        if (typeof RESTAURANTES_DATA !== 'undefined' && Array.isArray(RESTAURANTES_DATA)) return RESTAURANTES_DATA;
+        if (typeof DIRECTORIO_DATA !== 'undefined' && DIRECTORIO_DATA && Array.isArray(DIRECTORIO_DATA.restaurantes)) return DIRECTORIO_DATA.restaurantes;
+        return [];
+      })()`,
+      context
+    );
+    return Array.isArray(list) ? list : [];
+  } catch (err) {
+    console.warn('⚠️ No se pudo extraer la lista de restaurantes de datos.js:', err.message);
+    return [];
+  }
+}
+
+/**
+ * Adapta index.html para una subcarpeta (/gastronomia/, /carta/salero/, etc.)
+ * actualizando metadatos SEO/WhatsApp y ajustando rutas relativas según la profundidad.
+ */
+function buildSectionHtml(baseHtml, section, options = {}) {
+  const depth = options.depth || 1;
+  const assetPrefix = '../'.repeat(depth);
   const canonicalUrl = `${SITE_ORIGIN}/${section.slug}/`;
   const safeTitle = escapeAttr(section.title);
   const safeDesc = escapeAttr(section.description);
+  const safeOgImage = options.ogImage ? escapeAttr(options.ogImage) : '';
+  const robotsValue = IS_STAGING ? 'noindex, nofollow' : (options.robots || '');
   let html = baseHtml;
 
   // 1. Título y metadatos SEO / Open Graph / Twitter
@@ -130,19 +167,30 @@ function buildSectionHtml(baseHtml, section) {
     () => `<meta name="twitter:description" content="${safeDesc}" />`
   );
 
-  // Evitar indexación en el repositorio de pruebas (staging)
-  if (IS_STAGING) {
+  if (safeOgImage) {
     html = html.replace(
-      /<meta\s+id="robots-meta"\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
-      () => '<meta id="robots-meta" name="robots" content="noindex, nofollow" />'
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+      () => `<meta property="og:image" content="${safeOgImage}" />`
+    );
+    html = html.replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+      () => `<meta name="twitter:image" content="${safeOgImage}" />`
     );
   }
 
-  // 2. Ajustar rutas relativas de recursos para que funcionen desde /<slug>/
-  html = html.replace(/href="manifest\.json"/gi, 'href="../manifest.json"');
-  html = html.replace(/href="styles\.css"/gi, 'href="../styles.css"');
-  html = html.replace(/src="datos\.js"/gi, 'src="../datos.js"');
-  html = html.replace(/src="js\//gi, 'src="../js/');
+  // Control de indexación (noindex en staging y en páginas individuales de cartas QR)
+  if (robotsValue) {
+    html = html.replace(
+      /<meta\s+id="robots-meta"\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      () => `<meta id="robots-meta" name="robots" content="${robotsValue}" />`
+    );
+  }
+
+  // 2. Ajustar rutas relativas de recursos según la profundidad de carpeta
+  html = html.replace(/href="manifest\.json"/gi, () => `href="${assetPrefix}manifest.json"`);
+  html = html.replace(/href="styles\.css"/gi, () => `href="${assetPrefix}styles.css"`);
+  html = html.replace(/src="datos\.js"/gi, () => `src="${assetPrefix}datos.js"`);
+  html = html.replace(/src="js\//gi, () => `src="${assetPrefix}js/`);
 
   return html;
 }
@@ -224,9 +272,54 @@ function main() {
   for (const section of SECTION_PAGES) {
     const sectionDir = path.join(DIST_DIR, section.slug);
     fs.mkdirSync(sectionDir, { recursive: true });
-    const sectionHtml = buildSectionHtml(baseHtml, section);
+    const sectionHtml = buildSectionHtml(baseHtml, section, { depth: 1 });
     fs.writeFileSync(path.join(sectionDir, 'index.html'), sectionHtml, 'utf8');
   }
+
+  // Generar una página propia HTTP 200 por cada restaurante (/carta/<id>/index.html) para códigos QR
+  // (Se marcan con noindex, follow para que WhatsApp muestre vista previa sin diluir el SEO de /gastronomia/)
+  const restaurantes = loadRestaurantesFromDatos(path.join(ROOT_DIR, 'datos.js'));
+  let cartasCount = 0;
+  for (const rest of restaurantes) {
+    if (!rest || !rest.id || !rest.nombre) continue;
+    const safeId = String(rest.id).trim();
+    if (!safeId) continue;
+
+    const restDir = path.join(DIST_DIR, 'carta', safeId);
+    fs.mkdirSync(restDir, { recursive: true });
+
+    const rawPhoto = (Array.isArray(rest.fotos) && rest.fotos[0]) || rest.foto || '';
+    const ogImage = rawPhoto
+      ? (/^https?:\/\//i.test(rawPhoto) ? rawPhoto : `${SITE_ORIGIN}/${String(rawPhoto).replace(/^\.?\//, '')}`)
+      : '';
+
+    const restHtml = buildSectionHtml(
+      baseHtml,
+      {
+        slug: `carta/${encodeURIComponent(safeId)}`,
+        title: `Carta · ${rest.nombre} · Descubre Orce`,
+        description: `Consulta la carta digital actualizada de ${rest.nombre} en Orce (Granada): precios, categorías, ubicación, teléfono y WhatsApp.`
+      },
+      {
+        depth: 2,
+        ogImage,
+        robots: 'noindex, follow'
+      }
+    );
+
+    fs.writeFileSync(path.join(restDir, 'index.html'), restHtml, 'utf8');
+    cartasCount++;
+  }
+
+  // Generar sitemap.xml y robots.txt
+  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(), 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), buildRobotsTxt(), 'utf8');
+
+  // Evitar procesamiento Jekyll en GitHub Pages
+  fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '', 'utf8');
+
+  console.log(`✅ Build SEO completado (${IS_STAGING ? 'STAGING' : 'PRODUCCIÓN'}): portada + ${SECTION_PAGES.length} secciones reales + ${cartasCount} cartas QR + sitemap.xml`);
+}
 
   // Generar sitemap.xml y robots.txt
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(), 'utf8');
