@@ -321,16 +321,6 @@ function main() {
   console.log(`✅ Build SEO completado (${IS_STAGING ? 'STAGING' : 'PRODUCCIÓN'}): portada + ${SECTION_PAGES.length} secciones reales + ${cartasCount} cartas QR + sitemap.xml`);
 }
 
-  // Generar sitemap.xml y robots.txt
-  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(), 'utf8');
-  fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), buildRobotsTxt(), 'utf8');
-
-  // Evitar procesamiento Jekyll en GitHub Pages
-  fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '', 'utf8');
-
-  console.log(`✅ Build SEO completado (${IS_STAGING ? 'STAGING' : 'PRODUCCIÓN'}): portada + ${SECTION_PAGES.length} secciones reales + sitemap.xml`);
-}
-
 try {
   main();
 } catch (err) {
