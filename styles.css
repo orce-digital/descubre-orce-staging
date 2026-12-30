@@ -141,6 +141,13 @@ max-height: 420px;
 z-index: 1;
 }
 
+/* Pantalla completa dedicada para cartas digitales (con respaldo vh para iOS antiguo) */
+.carta-fullscreen-shell {
+height: 100vh;
+height: 100dvh;
+}
+
+
 /* Mapa de la Ruta por Orce (GPS + Audioguía) */
 #tour-map {
 width: 100%;
