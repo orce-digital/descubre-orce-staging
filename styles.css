@@ -3,7 +3,7 @@ DESCUBRE ORCE · ESTILOS PERSONALIZADOS
 Extraído de index.html para mantener el código modular y ligero.
 ============================================================================ */
 
-{
+*{
 box-sizing: border-box;
 -webkit-tap-highlight-color: transparent;
 }
